@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>校園岩石・岩石偵探社</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+/* VOICE  occasion：偵探辦案，給小朋友到長輩
+   IDEA   偵探的辦案檔案夾：守則→證物筆記→介紹卡→地層實驗→闖關拿獎章
+   PICTURE 證物照片、可以「推一推」的地層剖面、獎章牆
+   COLOUR 紙張米色、墨色、火山橘；答對用青綠、危險用紅
+   TYPE   Noto Sans TC 900 + 400
+   LAYOUT 筆電：照片在左、筆記在右；手機：全部一欄，照片在前 */
+.subnav{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none;width:100%}
+.subnav::-webkit-scrollbar{display:none}
+.subnav a{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:.85rem;display:inline-flex;align-items:center}
+.subnav a:hover{border-color:var(--or)}
+.subnav a.game{background:var(--or);color:var(--onOr);border-color:var(--or)}
+section[id]{scroll-margin-top:150px}
+
+.intro .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:24px;align-items:center}
+.intro h1{font-size:clamp(2.1rem,5.4vw,3.4rem);font-weight:900;line-height:1.15}
+.intro h1 small{display:block;font-size:.5em;color:var(--or)}
+.intro .txt{display:flex;flex-direction:column;gap:14px}
+.mascot{width:100%;height:auto;aspect-ratio:1;object-fit:cover;max-width:300px;justify-self:center;border-radius:50%;background:var(--card);border:3px solid var(--line)}
+.trio{display:flex;flex-wrap:wrap;gap:10px}
+.trio a{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 16px 4px 4px;text-decoration:none;color:var(--ink);font-weight:700;font-size:.9rem}
+.trio img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+
+/* 守則 */
+.rules{border:4px solid var(--red);background:var(--card);border-radius:28px;padding:clamp(18px,3vw,30px);display:flex;flex-direction:column;gap:18px}
+.rules h2{display:flex;align-items:center;gap:12px;color:var(--red)}
+.rules h2 svg{flex:none}
+.rlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.rlist li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start;background:var(--redSoft);border-radius:18px;padding:14px}
+.rlist .no{width:56px;height:56px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center}
+.rlist b{display:block;font-size:1.05rem}
+.rlist p{color:var(--ink2);font-size:.9rem}
+
+/* 證物筆記 */
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.tab{min-height:52px;padding:0 22px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:900;font-size:1rem}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.case{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.photo{position:relative;border-radius:24px;overflow:hidden;background:var(--soft);border:2px solid var(--line)}
+.photo img{display:block;width:100%;aspect-ratio:4/3.4;object-fit:cover}
+.photo button{position:absolute;right:12px;bottom:12px;min-height:48px;padding:0 18px;border-radius:999px;border:0;background:rgba(31,36,48,.88);color:#fff;font-weight:700;font-size:.9rem}
+.photo .where{position:absolute;left:12px;top:12px;background:rgba(31,36,48,.88);color:#fff;font-weight:700;font-size:.85rem;padding:4px 14px;border-radius:999px}
+.note{display:flex;flex-direction:column;gap:16px}
+.note h3{font-size:1.5rem;font-weight:900}
+.idrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.kind{background:var(--or);color:var(--onOr);border-radius:999px;padding:4px 18px;font-weight:900}
+.name{font-size:1.4rem;font-weight:900}
+.guess{color:var(--ink2);font-size:.9rem}
+.field{border-left:6px solid var(--or);padding:2px 0 2px 16px}
+.field small{display:block;font-weight:900;color:var(--or);font-size:.85rem}
+.field p{font-size:1.05rem}
+.extra{background:var(--tealSoft);border-radius:18px;padding:14px 18px;font-size:.95rem}
+.extra b{color:var(--teal)}
+
+/* 介紹卡 */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.rk{background:var(--card);border:2px solid var(--line);border-radius:26px;overflow:hidden;display:flex;flex-direction:column}
+.rk .ph{position:relative}
+.rk .ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.rk .persona{position:absolute;left:12px;top:12px;background:var(--or);color:var(--onOr);font-weight:900;font-size:.8rem;padding:3px 14px;border-radius:999px}
+.rk .bubble{position:relative;margin:-26px 14px 0;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 16px;font-size:1rem;line-height:1.65}
+.rk .bubble::before{content:"";position:absolute;left:28px;top:-13px;width:20px;height:20px;background:var(--card);border-left:2px solid var(--line);border-top:2px solid var(--line);transform:rotate(45deg)}
+.rk .bd{padding:14px 18px 20px;display:flex;flex-direction:column;gap:10px}
+.rk h3{font-size:1.45rem;font-weight:900;color:var(--or)}
+.rk .fs{display:flex;flex-wrap:wrap;gap:6px}
+.rk .fs span{border:2px solid var(--or);border-radius:999px;padding:1px 12px;font-weight:700;font-size:.8rem}
+.rk .fs i{font-style:normal;color:var(--ink2);font-weight:400;margin-right:4px}
+
+/* 岩石三兄弟 */
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.ty{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.ty svg{width:72px;height:72px}
+.ty h3{font-size:1.25rem;font-weight:900}
+.ty p{font-size:.9rem;color:var(--ink2)}
+.ty .eg{color:var(--ink);font-weight:700}
+
+/* 地層實驗 */
+.lab{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:24px;align-items:start}
+.labfig{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.labfig svg{width:100%;height:auto;display:block;border-radius:16px}
+.labfig svg.shake{animation:shake .12s linear 8}
+@keyframes shake{25%{transform:translate(-5px,2px)}75%{transform:translate(5px,-2px)}}
+.labfig svg text{font-family:var(--sans);font-weight:900;paint-order:stroke;stroke:#FFFDF8;stroke-width:5px}
+.ctrl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ctrl label{font-weight:900}
+input[type=range]{flex:1 1 200px;appearance:none;height:16px;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--or));outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:40px;height:40px;border-radius:50%;background:var(--card);border:5px solid var(--or);cursor:grab}
+input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--card);border:5px solid var(--or);cursor:grab}
+.labmsg{font-weight:900;font-size:1.1rem;min-height:3.4em;background:var(--soft);border-radius:16px;padding:10px 16px}
+.labmsg.boom{background:var(--orSoft);color:var(--orDeep)}
+.steps{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;counter-increment:s}
+.steps li::before{content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--or);color:var(--onOr);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.steps b{display:block;font-size:1.05rem}
+.steps p{color:var(--ink2);font-size:.92rem}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.fact{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px}
+.fact h3{font-size:1.15rem;font-weight:900;margin-bottom:6px}
+.fact p{font-size:.92rem;color:var(--ink2)}
+
+/* 應變 */
+.act{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pose{background:var(--card);border:3px solid var(--teal);border-radius:24px;padding:18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.pose svg{width:120px;height:110px}
+.pose b{font-size:1.5rem;font-weight:900;color:var(--teal)}
+.pose p{font-size:.9rem;color:var(--ink2)}
+.dolist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.dolist .card h3{font-size:1.15rem;font-weight:900;margin-bottom:6px}
+.dolist ul{margin:0;padding-left:1.2em;font-size:.95rem}
+.dolist li{margin:4px 0}
+.dolist .card.warn{border-color:var(--red)}
+.dolist .card.warn h3{color:var(--red)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.three .card{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.three svg{width:84px;height:84px}
+.three b{font-size:1.2rem}
+.three p{font-size:.88rem;color:var(--ink2)}
+.alert{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.alert div{border-radius:22px;padding:16px 20px;font-size:.95rem}
+.alert .y{background:#FFF1BF;color:#5A4300;border:3px solid #E2A72E}
+.alert .r{background:#FFDAD4;color:#6B1209;border:3px solid #B42318}
+.alert b{display:block;font-size:1.15rem}
+
+/* 闖關遊戲 */
+.gamebox{background:var(--card);border:3px solid var(--or);border-radius:30px;padding:clamp(16px,3vw,28px)}
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.lv{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:22px;padding:16px;min-height:200px}
+.lv:hover{border-color:var(--or)}
+.lv .n{font-weight:900;color:var(--or);font-size:.85rem}
+.lv b{font-size:1.2rem}
+.lv small{color:var(--ink2);font-size:.82rem;line-height:1.5}
+.lv .m{margin-top:auto;display:flex;align-items:center;gap:8px;font-weight:700;font-size:.85rem}
+.gtop{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.gtop .sc{font-weight:900;font-size:1.3rem;color:var(--or)}
+.bar{height:14px;border-radius:999px;background:var(--soft);overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:var(--or);transition:width .4s}
+.qwrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;align-items:start}
+.qwrap.noimg{grid-template-columns:1fr}
+.qimg{border-radius:20px;overflow:hidden;background:var(--soft)}
+.qimg img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.qbody{display:flex;flex-direction:column;gap:12px}
+.qbody h3{font-size:1.4rem;font-weight:900;line-height:1.45}
+.qbody .by{color:var(--ink2);font-size:.82rem}
+.choice{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:10px 18px;border-radius:20px;border:3px solid var(--line);background:var(--bg);text-align:left;font-size:1.05rem;font-weight:700}
+.choice span{flex:none;width:36px;height:36px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:900}
+.choice:not(:disabled):hover{border-color:var(--or)}
+.choice.right{border-color:var(--teal);background:var(--tealSoft)}
+.choice.right span{background:var(--teal);color:#fff}
+.choice.wrong{border-color:var(--red);background:var(--redSoft)}
+.choice.wrong span{background:var(--red);color:#fff}
+.choice:disabled{cursor:default}
+.explain{border-radius:18px;padding:14px 18px;font-size:1rem}
+.explain.ok{background:var(--tealSoft)}
+.explain.no{background:var(--redSoft)}
+.explain b{display:block;font-size:1.15rem}
+.result{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:10px 0}
+.result svg{animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.2) rotate(-30deg);opacity:0}}
+.result h3{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:900}
+.result .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.wall{margin-top:24px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.wall div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:var(--bg);border:2px solid var(--line);border-radius:20px;padding:14px 8px;font-weight:700;font-size:.85rem}
+.wall div.lock{opacity:.55}
+.walltop{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-top:28px}
+.walltop h3{font-size:1.3rem;font-weight:900}
+.walltop b{color:var(--or);font-size:1.2rem}
+.cert{margin-top:16px;border:4px double var(--gold);border-radius:22px;padding:18px;text-align:center;background:#FFF8E1;color:#4A3500;font-weight:900;font-size:1.2rem}
+
+@media (max-width:980px){.cards,.types{grid-template-columns:repeat(2,minmax(0,1fr))}.levels{grid-template-columns:repeat(2,minmax(0,1fr))}.facts,.act,.three{grid-template-columns:1fr}.lab{grid-template-columns:1fr}}
+@media (max-width:720px){.intro .wrap,.case,.qwrap,.rlist,.dolist,.alert{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.mascot{max-width:200px;order:-1}.wall{grid-template-columns:repeat(2,minmax(0,1fr))}.pose svg{width:96px;height:88px}}
+@media (max-width:460px){.types,.levels{grid-template-columns:1fr}.lv{min-height:0}}
+</style>
+</head>
+<body>
+
+<header class="topbar gut">
+  <div class="wrap">
+    <a class="logo" href="index.html#home" aria-label="回岩石防災網首頁">
+      <svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="var(--orSoft)" stroke="var(--ink)" stroke-width="3.5"/><path d="M10 19c2-5 6-7 12-6" stroke="var(--or)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M24 24l10 10" stroke="var(--or)" stroke-width="5.5" stroke-linecap="round"/></svg>
+      <span>岩石防災網</span>
+    </a>
+    <span class="sp"></span>
+    <a class="pillbtn" href="index.html#home">回首頁</a>
+    <button class="pillbtn" type="button" id="bigBtn" aria-pressed="false">字放大</button>
+    <nav class="subnav" aria-label="單元目錄">
+      <a href="#rules">偵探守則</a><a href="#notes">證物筆記</a><a href="#cards">岩石介紹卡</a><a href="#types">岩石三兄弟</a><a href="#quake">地震與地層</a><a href="#debris">土石流</a><a class="game" href="#game">闖關遊戲</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="intro band gut">
+    <div class="wrap">
+      <div class="txt">
+        <h1><small>校園岩石</small>岩石偵探社</h1>
+        <p class="lead">仁愛國小的小偵探在校園裡找到三件岩石證物，查資料、寫筆記，查出它們的身分。跟著偵探一起認識岩石、地層和地震，最後闖關拿獎章！</p>
+        <div class="trio">
+          <a href="#notes" data-case="0"><img src="photos/2d5a26954a2fb404bec79fba13d8d589.jpg" alt="">證物 A・紀念碑</a>
+          <a href="#notes" data-case="1"><img src="photos/defea2face3c74373731586757c8828d.jpg" alt="">證物 B・操場旁地板</a>
+          <a href="#notes" data-case="2"><img src="photos/823c8c88d006aec61d7ee2de16145285.jpg" alt="">證物 C・走廊地板</a>
+        </div>
+      </div>
+      <img class="mascot" src="photos/detective.webp" alt="戴偵探帽的小偵探，拿著放大鏡觀察岩石" width="640" height="640">
+    </div>
+  </section>
+
+  <!-- 守則：不可亂摸亂敲 -->
+  <section class="band gut" id="rules" style="padding-top:0">
+    <div class="wrap">
+      <div class="rules">
+        <h2 class="h2"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4L46 42H2z" fill="var(--red)"/><path d="M24 18v12" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="36" r="3" fill="#fff"/></svg>偵探守則：有些岩石不可以亂摸、亂敲！</h2>
+        <ul class="rlist">
+          <li><span class="no"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><path d="M10 36V14l10-8 10 8v22z" fill="#8A847C"/><path d="M15 16h10M15 21h10M15 26h10" stroke="#fff" stroke-width="2"/><circle cx="20" cy="20" r="17" fill="none" stroke="var(--red)" stroke-width="3.5"/><path d="M8 8l24 24" stroke="var(--red)" stroke-width="3.5"/></svg></span><div><b>紀念碑、古蹟不敲、不刻、不爬</b><p>證物 A 紀念碑是 1915 年立的，已經一百多歲，是學校的寶貝。用眼睛看、用相機拍就好。</p></div></li>
+          <li><span class="no"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 26l8-8 6 6-8 8z" fill="#6B675F"/><path d="M20 14l6-6 8 8-6 6" fill="#8A847C"/><path d="M26 26l4 2M28 22l5 0M24 30l2 4" stroke="var(--or)" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="none" stroke="var(--red)" stroke-width="3.5"/><path d="M8 8l24 24" stroke="var(--red)" stroke-width="3.5"/></svg></span><div><b>不拿石頭互相敲打</b><p>碎片會突然飛出來，可能傷到眼睛和手；敲斷的地方又尖又利。</p></div></li>
+          <li><span class="no"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 34L20 10l16 24z" fill="#A8774E"/><circle cx="22" cy="18" r="4" fill="#6B675F"/><circle cx="16" cy="26" r="3" fill="#6B675F"/><path d="M26 12l4-4M30 16l5-2" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/></svg></span><div><b>山坡、擋土牆的石頭不搖、不挖、不攀爬</b><p>石頭可能鬆動滾下來。地震或大雨過後更要遠離邊坡。</p></div></li>
+          <li><span class="no"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><path d="M14 36c0-8 2-12-2-18s2-14 8-14 12 6 8 14-2 10-2 18z" fill="#C9A77A"/><circle cx="20" cy="20" r="17" fill="none" stroke="var(--red)" stroke-width="3.5"/><path d="M8 8l24 24" stroke="var(--red)" stroke-width="3.5"/></svg></span><div><b>地質公園的岩石不敲、不撿、不刻字</b><p>像北海岸野柳地質公園的岩石受到法律保護，帶走或破壞都是違法的。</p></div></li>
+          <li><span class="no"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="26" width="32" height="8" rx="2" fill="#B8A48A"/><path d="M12 10c2 4 2 8 0 12M20 6c2 5 2 10 0 16M28 10c2 4 2 8 0 12" stroke="#1D6A8A" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span><div><b>光滑的磨石子地板不奔跑</b><p>證物 C 走廊地板磨得亮亮的，濕的時候特別滑，要慢慢走。</p></div></li>
+          <li><span class="no"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="14" r="7" fill="#F2C9A0"/><path d="M8 36c0-8 5-13 12-13s12 5 12 13z" fill="var(--teal)"/><path d="M28 6h8v6h-4l-3 3v-3h-1z" fill="var(--or)"/></svg></span><div><b>想摸岩石，先問老師</b><p>老師說可以才輕輕摸，摸完記得洗手。</p></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 證物筆記 -->
+  <section class="band gut tint" id="notes">
+    <div class="wrap">
+      <div class="sechead"><h2 class="h2">偵探筆記：三件證物的身分</h2><p class="lead">這是小偵探們查資料後寫下的筆記。點「看近照」可以看清楚岩石表面。</p></div>
+      <div class="tabs" role="tablist" aria-label="選擇證物" id="caseTabs"></div>
+      <div id="caseBox"></div>
+    </div>
+  </section>
+
+  <!-- 介紹卡 -->
+  <section class="band gut" id="cards">
+    <div class="wrap">
+      <div class="sechead"><h2 class="h2">岩石介紹卡：聽岩石自己說</h2><p class="lead">小偵探幫每件證物取了綽號，還讓它們自己開口介紹自己。</p></div>
+      <div class="cards" id="cardBox"></div>
+    </div>
+  </section>
+
+  <!-- 岩石三兄弟 -->
+  <section class="band gut tint" id="types">
+    <div class="wrap">
+      <div class="sechead"><h2 class="h2">岩石三兄弟，還有人做的石頭</h2><p class="lead">天然的岩石依照「怎麼形成的」分成三大類。校園裡也有很多「人造石材」，是人把天然石子加上水泥做成的。</p></div>
+      <div class="types">
+        <div class="ty"><svg viewBox="0 0 72 72" aria-hidden="true"><path d="M8 64L30 18h12l22 46z" fill="#6B675F"/><path d="M30 18c2-8 10-8 12 0" fill="#C2410C"/><path d="M33 18l-4 22 6 8-3 16M39 18l3 18-5 10 4 18" stroke="#E86A2C" stroke-width="3" fill="none"/></svg><h3>火成岩</h3><p>岩漿冷卻、變硬形成的。</p><p class="eg">例：安山岩、花崗岩、玄武岩</p><p>基隆山、大屯山一帶有很多安山岩。</p></div>
+        <div class="ty"><svg viewBox="0 0 72 72" aria-hidden="true"><rect x="6" y="14" width="60" height="12" rx="3" fill="#D9A066"/><rect x="6" y="26" width="60" height="12" fill="#B8A48A"/><rect x="6" y="38" width="60" height="12" fill="#C98B5A"/><rect x="6" y="50" width="60" height="12" rx="3" fill="#8E8A84"/><path d="M40 44c3-4 8-4 10 0" stroke="#FFFDF8" stroke-width="2.5" fill="none"/></svg><h3>沉積岩</h3><p>泥沙、石頭一層一層堆積，被壓緊變硬，常看得到一層一層的紋路，有時還有化石。</p><p class="eg">例：砂岩、頁岩、礫岩、石灰岩</p><p>野柳的女王頭就是砂岩。</p></div>
+        <div class="ty"><svg viewBox="0 0 72 72" aria-hidden="true"><path d="M10 52c4-22 18-36 30-36s22 14 22 30-10 18-26 18-28-2-26-12z" fill="#ECE7DF" stroke="#8E8A84" stroke-width="3"/><path d="M18 46c10-6 20 4 32-6M22 36c8-4 16 2 26-4" stroke="#9AA3AE" stroke-width="3" fill="none" stroke-linecap="round"/></svg><h3>變質岩</h3><p>原本的岩石在地底受到高溫、高壓，「變身」成新的岩石。</p><p class="eg">例：大理岩、板岩</p><p>花蓮太魯閣有很多大理岩。</p></div>
+        <div class="ty"><svg viewBox="0 0 72 72" aria-hidden="true"><rect x="8" y="14" width="56" height="48" rx="6" fill="#CFC8BC"/><g fill="#6B675F"><circle cx="20" cy="26" r="4"/><circle cx="40" cy="22" r="3"/><circle cx="52" cy="34" r="5"/><circle cx="28" cy="44" r="5"/><circle cx="46" cy="52" r="3"/></g><g fill="#FFFDF8"><circle cx="32" cy="30" r="3"/><circle cx="18" cy="52" r="3"/><circle cx="56" cy="50" r="2.5"/></g></svg><h3>人造石材</h3><p>人把天然的小石子拌進水泥做成，不是自然形成的岩石。</p><p class="eg">例：抿石子、磨石子</p><p>證物 B、C 都是人造石材。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 地震與地層 -->
+  <section class="band gut" id="quake">
+    <div class="wrap">
+      <div class="sechead"><h2 class="h2">地震和岩石、地層有什麼關係？</h2><p class="lead">地底下的岩石一層一層疊在一起，叫做「地層」。地震，就是地層裡的岩石被擠到受不了、突然斷開移動造成的。拉動下面的拉桿，推推看！</p></div>
+      <div class="lab">
+        <div class="labfig">
+          <svg id="labSvg" viewBox="0 0 600 300" role="img" aria-label="地層實驗：兩邊的力量推擠岩層，岩層會彎曲，力量太大時斷開形成斷層並發生地震"></svg>
+          <div class="ctrl"><label for="force">推擠的力量</label><input type="range" id="force" min="0" max="100" value="35"><button class="pillbtn" type="button" id="labReset">重來</button></div>
+          <p class="labmsg" id="labMsg" aria-live="polite"></p>
+        </div>
+        <ol class="steps">
+          <li><div><b>板塊互相推擠</b><p>臺灣在菲律賓海板塊和歐亞板塊的交界，兩個板塊一直互相擠壓，所以臺灣地震特別多。</p></div></li>
+          <li><div><b>岩層被擠彎</b><p>地底的岩層被慢慢擠彎（叫做「褶皺」），力量一點一點存起來。</p></div></li>
+          <li><div><b>岩層斷開、錯動</b><p>岩石撐不住時突然斷開、移動，斷開的地方叫做「斷層」。存起來的能量變成地震波傳出去，大地就搖晃了。</p></div></li>
+        </ol>
+      </div>
+      <div class="facts">
+        <div class="fact"><h3>921 大地震</h3><p>1999 年 9 月 21 日，車籠埔斷層錯動，發生規模 7.3 的大地震。臺中霧峰的光復國中操場被斷層推得隆起，現在保存成「921 地震教育園區」。</p></div>
+        <div class="fact"><h3>地層軟硬，搖晃不同</h3><p>堅硬的岩盤搖得比較小；鬆軟的泥沙地層會把搖晃放大。有些含水的沙質地層，還可能發生「土壤液化」，讓房子下陷、傾斜。</p></div>
+        <div class="fact"><h3>地震也會引來土石流</h3><p>大地震會把山坡上的岩石震裂、震鬆。之後遇到颱風、大雨，鬆掉的土石更容易變成落石、山崩和土石流。</p></div>
+      </div>
+
+      <h3 class="h2" style="margin:40px 0 18px;font-size:clamp(1.3rem,2.6vw,1.7rem)">地震來了怎麼辦？趴下、掩護、穩住！</h3>
+      <div class="act">
+        <div class="pose"><svg viewBox="0 0 120 110" aria-hidden="true"><rect x="4" y="96" width="112" height="6" rx="3" fill="#B8A48A"/><circle cx="34" cy="74" r="12" fill="#F2C9A0"/><path d="M44 80c10-10 30-12 44-6l6 20H44z" fill="#0F766E"/><path d="M40 92h56" stroke="#1F2430" stroke-width="5" stroke-linecap="round"/></svg><b>趴下</b><p>立刻蹲低或趴下，不要到處亂跑。</p></div>
+        <div class="pose"><svg viewBox="0 0 120 110" aria-hidden="true"><rect x="4" y="96" width="112" height="6" rx="3" fill="#B8A48A"/><rect x="14" y="40" width="92" height="10" rx="3" fill="#A8774E"/><path d="M22 50v46M98 50v46" stroke="#A8774E" stroke-width="7"/><circle cx="50" cy="76" r="11" fill="#F2C9A0"/><path d="M40 70c4-10 18-12 22-2" stroke="#C2410C" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M58 82c10-6 22-6 30 0l2 14H58z" fill="#0F766E"/></svg><b>掩護</b><p>躲到堅固的桌子底下；沒有桌子，就用書包或手臂保護頭和頸部。</p></div>
+        <div class="pose"><svg viewBox="0 0 120 110" aria-hidden="true"><rect x="4" y="96" width="112" height="6" rx="3" fill="#B8A48A"/><rect x="14" y="40" width="92" height="10" rx="3" fill="#A8774E"/><path d="M22 50v46M98 50v46" stroke="#A8774E" stroke-width="7"/><circle cx="56" cy="76" r="11" fill="#F2C9A0"/><path d="M64 82c8-4 18-2 24 4l1 10H62z" fill="#0F766E"/><path d="M88 78l10-12" stroke="#F2C9A0" stroke-width="6" stroke-linecap="round"/><path d="M8 30c4-4 4-8 0-12M112 30c-4-4-4-8 0-12" stroke="#C2410C" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg><b>穩住</b><p>抓住桌腳，跟著桌子一起移動，等搖晃停止。</p></div>
+      </div>
+      <div class="dolist">
+        <div class="card"><h3>在不同地方</h3><ul><li><b>教室：</b>躲在桌子下，遠離窗戶、櫃子和吊燈。</li><li><b>操場、戶外：</b>遠離建築物、圍牆、電線桿和大樹，蹲低護頭。</li><li><b>山區、山路：</b>小心落石，遠離山坡和懸崖邊。</li><li><b>家裡：</b>大人搖晃停止後關掉瓦斯和電源。</li></ul></div>
+        <div class="card warn"><h3>不要這樣做</h3><ul><li>搖晃的時候不要急著往外衝。</li><li>不要搭電梯。</li><li>不要靠近窗戶、玻璃和高高的櫃子。</li><li>搖晃停止後，聽老師的指示，沿著疏散路線到操場集合，不要自己跑回教室拿東西。</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 土石流 -->
+  <section class="band gut tint" id="debris">
+    <div class="wrap">
+      <div class="sechead"><h2 class="h2">土石流：岩石、泥沙加上大量的水</h2><p class="lead">土石流是泥沙、石頭和水混在一起，沿著山坡或溪谷快速往下衝，力量很大，能沖垮房子和道路。</p></div>
+      <h3 style="font-size:1.25rem;font-weight:900;margin-bottom:12px">發生土石流的三個條件</h3>
+      <div class="three">
+        <div class="card"><svg viewBox="0 0 84 84" aria-hidden="true"><path d="M6 70l30-46 42 46z" fill="#A8774E"/><g fill="#6B675F"><circle cx="36" cy="44" r="6"/><circle cx="50" cy="56" r="5"/><circle cx="28" cy="60" r="5"/><circle cx="60" cy="66" r="4"/></g></svg><b>很多鬆動的土石</b><p>岩石風化碎裂、地震震鬆的土石。</p></div>
+        <div class="card"><svg viewBox="0 0 84 84" aria-hidden="true"><path d="M18 34a14 14 0 0 1 26-10 12 12 0 0 1 22 8 10 10 0 0 1-2 20H22a10 10 0 0 1-4-18z" fill="#8E9AA8"/><path d="M26 58l-4 12M40 58l-4 12M54 58l-4 12M66 58l-4 12" stroke="#1D6A8A" stroke-width="4" stroke-linecap="round"/></svg><b>充足的水</b><p>颱風、豪大雨帶來大量雨水。</p></div>
+        <div class="card"><svg viewBox="0 0 84 84" aria-hidden="true"><path d="M6 74L70 14v60z" fill="#8FB98A"/><path d="M46 74a24 24 0 0 0-6-16" stroke="#C2410C" stroke-width="4" fill="none"/></svg><b>夠陡的坡度</b><p>山坡、溪谷越陡，土石越容易衝下來。</p></div>
+      </div>
+      <div class="dolist">
+        <div class="card warn"><h3>土石流快來了的前兆</h3><ul><li>溪水突然變得很混濁，還夾帶泥沙、漂流木。</li><li>下大雨時溪水水位突然下降（上游可能被堵住了），或突然暴漲。</li><li>山裡傳來像火車、打雷一樣的轟隆聲。</li><li>山坡有落石、地面裂開、樹木傾斜。</li></ul></div>
+        <div class="card"><h3>這樣做最安全</h3><ul><li>聽從村里長、警察、消防人員的指示，<b>提早撤離</b>到避難處所。</li><li>來不及時，<b>往溪流兩側的高處跑</b>，千萬不要往下游跑。</li><li>颱風、豪雨期間不要到溪邊、山區玩，不要過橋或涉水。</li><li>可以請大人上「土石流防災資訊網」查詢住家附近有沒有土石流潛勢溪流。</li></ul></div>
+      </div>
+      <div class="alert">
+        <div class="y"><b>黃色警戒</b>預估的雨量可能達到土石流警戒值。地方政府會勸告居民疏散，要做好撤離準備。</div>
+        <div class="r"><b>紅色警戒</b>實際的雨量已經達到警戒值。地方政府會強制撤離，一定要馬上離開。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 闖關遊戲 -->
+  <section class="band gut" id="game">
+    <div class="wrap">
+      <div class="sechead"><h2 class="h2">闖關遊戲：岩石偵探大挑戰</h2><p class="lead">一共四關，每答對一題得 10 分。全部答對拿金牌，答對六成以上拿銀牌，完成關卡就有銅牌。四關都過，就能成為「榮譽偵探」！</p></div>
+      <div class="gamebox" id="gameBox" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot gut">
+  <div class="wrap">
+    <p><b>岩石防災網</b>・校園岩石（岩石偵探社）・資料：小偵探筆記；防災知識參考中央氣象署、內政部消防署、農業部農村發展及水土保持署</p>
+    <p class="sos">緊急求救請撥 119</p>
+  </div>
+</footer>
+
+<script>
+{
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const P=id=>'photos/'+id+'.jpg';
+  const root=document.documentElement;
+  try{if(localStorage.getItem('rockBig')==='1')root.classList.add('big');}catch(e){}
+  const big=$('#bigBtn');
+  const paintBig=()=>{const on=root.classList.contains('big');big.setAttribute('aria-pressed',String(on));big.textContent=on?'字變回來':'字放大';};
+  paintBig();
+  big.addEventListener('click',()=>{root.classList.toggle('big');try{localStorage.setItem('rockBig',root.classList.contains('big')?'1':'0');}catch(e){}paintBig();});
+
+  /* ---- 偵探筆記（來自「岩石偵探社」步驟 2） ---- */
+  const CASES=[
+    {tab:'證物 A・紀念碑',where:'鋼琴步道',far:'610685097a5f0b5c3d0d8456fcc678b5',near:'2d5a26954a2fb404bec79fba13d8d589',guess:'還不確定',kind:'火成岩',name:'安山岩（觀音石）',evidence:'看起來是一體成型，沒有一層一層的，而且很粗糙有一粒一粒的感覺。',source:'Google AI',extra:'觀音石是臺灣常見的安山岩石材。查資料時，最好再找政府、博物館的網站確認一次，資料來源會更可靠。這塊紀念碑已經一百多歲了，只能用眼睛看，不可以敲！'},
+    {tab:'證物 B・操場旁地板',where:'操場旁',far:'2b68e130acc805754c488acf7bc72212',near:'defea2face3c74373731586757c8828d',guess:'沉積岩',kind:'人造材料',name:'抿石子',evidence:'因為看起來有很多不同的石頭。',source:'',extra:'把很多天然小石子拌進水泥抹上去，再把表面的水泥抹掉，露出石子。看起來很像沉積岩裡的「礫岩」，但它是用水泥黏起來的，所以是人造的。'},
+    {tab:'證物 C・走廊地板',where:'文史走廊',far:'53a7965e370c42c4dadb3b26b79bab0b',near:'823c8c88d006aec61d7ee2de16145285',guess:'還不確定',kind:'人造材料',name:'磨石子',evidence:'表面平整光滑，帶有復古且細緻的碎石紋理。',source:'',extra:'把碎石子拌進水泥，等它變硬後再研磨、拋光，所以會亮亮的。裡面白色的碎石常常是大理石（變質岩）。地板濕的時候很滑，不要奔跑。'}
+  ];
+  const tabs=$('#caseTabs'),box=$('#caseBox');
+  tabs.innerHTML=CASES.map((c,i)=>`<button class="tab" role="tab" type="button" id="ct${i}" aria-controls="cp${i}">${esc(c.tab)}</button>`).join('');
+  box.innerHTML=CASES.map((c,i)=>`<div class="case" role="tabpanel" id="cp${i}" aria-labelledby="ct${i}">
+    <div class="photo"><img src="${P(c.far)}" alt="${esc(c.tab)}的照片" data-far="${P(c.far)}" data-near="${P(c.near)}"><span class="where">${esc(c.where)}</span><button type="button" class="zoom">看近照</button></div>
+    <div class="note">
+      <h3>${esc(c.tab)}</h3>
+      <div class="idrow"><span class="kind">${esc(c.kind)}</span><span class="name">${esc(c.name)}</span></div>
+      <p class="guess">一開始我們猜：${esc(c.guess)}</p>
+      <div class="field"><small>我的證據</small><p>${esc(c.evidence)}</p></div>
+      ${c.source?`<div class="field"><small>資料來源</small><p>${esc(c.source)}</p></div>`:''}
+      <p class="extra"><b>偵探補充：</b>${esc(c.extra)}</p>
+    </div></div>`).join('');
+  const tbs=[...tabs.children];
+  const pick=i=>tbs.forEach((t,j)=>{t.setAttribute('aria-selected',String(i===j));t.tabIndex=i===j?0:-1;$('#cp'+j).hidden=i!==j;});
+  tbs.forEach((t,i)=>{t.onclick=()=>pick(i);t.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const n=(i+d+3)%3;pick(n);tbs[n].focus();}};});
+  pick(0);
+  box.querySelectorAll('.zoom').forEach(b=>b.onclick=()=>{const img=b.parentNode.querySelector('img');const near=img.getAttribute('src')===img.dataset.far;img.src=near?img.dataset.near:img.dataset.far;b.textContent=near?'看遠景':'看近照';});
+  document.querySelectorAll('.trio a').forEach(a=>a.addEventListener('click',()=>pick(+a.dataset.case)));
+
+  /* ---- 岩石介紹卡（來自「岩石偵探社」步驟 4） ---- */
+  const CARDS=[
+    {nick:'斑點爺爺',persona:'老爺爺',where:'鋼琴步道',look:'有白斑',touch:'粗粗的',photo:'610685097a5f0b5c3d0d8456fcc678b5',text:'孩子啊，我在仁愛國小待了好多年了。我身上粗粗的、有白斑，很可能是因為風化，還有我曾遭到水泥塗封，經年累月就掉了，剩餘白斑是還沒掉的。'},
+    {nick:'綜合芋圓地板',persona:'愛炫耀的',where:'操場旁',look:'有各式各樣的石頭',touch:'粗粗的、有點凹凸不平',photo:'defea2face3c74373731586757c8828d',text:'你看我身上有各式各樣不同的石頭，就知道我是人工製成的，因為我是透過石頭混合水泥後凝固後形成，也叫做抿石子。'},
+    {nick:'閃亮、滑倒走廊',persona:'',where:'文史走廊',look:'亮亮的',touch:'滑滑的',photo:'823c8c88d006aec61d7ee2de16145285',text:'你看我身上光滑發亮，且帶有像是石英砂的小碎粒，就知道我是磨石子。'}
+  ];
+  $('#cardBox').innerHTML=CARDS.map(c=>`<article class="rk">
+    <div class="ph"><img src="${P(c.photo)}" alt="${esc(c.nick)}的照片" loading="lazy">${c.persona?`<span class="persona">${esc(c.persona)}</span>`:''}</div>
+    <p class="bubble">${esc(c.text)}</p>
+    <div class="bd"><h3>${esc(c.nick)}</h3><div class="fs"><span><i>住在</i>${esc(c.where)}</span><span><i>看起來</i>${esc(c.look)}</span><span><i>摸起來</i>${esc(c.touch)}</span></div></div>
+  </article>`).join('');
+
+  /* ---- 地層實驗 ---- */
+  const svg=$('#labSvg'),force=$('#force'),msg=$('#labMsg');
+  const FILL=['#D9A066','#B8A48A','#C98B5A','#8E8A84','#6B675F'],BASE=[110,150,190,230,265,300],FX=330;
+  let broke=false;
+  const yAt=(b,x,A)=>BASE[b]-A*Math.sin(Math.PI*x/600)*(b===5?0.3:1);
+  function draw(){
+    const f=+force.value,A=Math.min(f,88)*0.55,off=18;
+    if(f>=90&&!broke){broke=true;svg.classList.remove('shake');void svg.getBoundingClientRect();svg.classList.add('shake');}
+    if(f<90)broke=false;
+    const seg=(b,x0,x1,dy,rev)=>{const pts=[];for(let k=0;k<=24;k++){const x=x0+(x1-x0)*k/24;pts.push(x.toFixed(1)+','+(yAt(b,x,A)+dy).toFixed(1));}return rev?pts.reverse():pts;};
+    let s='<rect width="600" height="300" fill="#DCEEF4"/>';
+    const parts=broke?[[0,FX,0],[FX,600,off]]:[[0,600,0]];
+    parts.forEach(([x0,x1,dy])=>{
+      s+=`<polygon points="${[...seg(0,x0,x1,dy),x1+',300',x0+',300'].join(' ')}" fill="#8FB98A"/>`;
+      for(let i=0;i<5;i++)s+=`<polygon points="${[...seg(i,x0,x1,dy+(i?0:8)),...seg(i+1,x0,x1,dy,true)].join(' ')}" fill="${FILL[i]}"/>`;
+    });
+    const hx=150,hy=yAt(0,hx,A);
+    s+=`<g transform="translate(${hx} ${hy}) rotate(${broke?-6:0})"><path d="M-22 0V-26L0-44 22-26V0z" fill="#FFFDF8" stroke="#1F2430" stroke-width="3" stroke-linejoin="round"/><rect x="-6" y="-16" width="12" height="16" fill="#C2410C"/></g>`;
+    const L=24+f*0.9;
+    s+=`<path d="M8 205H${8+L}" stroke="#C2410C" stroke-width="12" stroke-linecap="round"/><path d="M${8+L+18} 205l-22-16v32z" fill="#C2410C"/>`;
+    s+=`<path d="M592 205H${592-L}" stroke="#C2410C" stroke-width="12" stroke-linecap="round"/><path d="M${592-L-18} 205l22-16v32z" fill="#C2410C"/>`;
+    if(broke){
+      const top=yAt(0,FX,A);
+      s+=`<path d="M${FX} ${top}L${FX-6} ${top+60}L${FX+6} ${top+120}L${FX-4} 300" stroke="#FFF2C4" stroke-width="7" fill="none"/><path d="M${FX} ${top}L${FX-6} ${top+60}L${FX+6} ${top+120}L${FX-4} 300" stroke="#C2410C" stroke-width="3" fill="none"/>`;
+      [40,70,100].forEach((r,i)=>s+=`<circle cx="${FX}" cy="230" r="${r}" fill="none" stroke="#C2410C" stroke-width="3" opacity="${0.8-i*0.25}"/>`);
+      s+=`<text x="${FX+14}" y="${top+40}" font-size="24" fill="#C2410C">斷層</text>`;
+    }
+    s+=`<text x="16" y="34" font-size="22" fill="#1F2430">地層剖面</text>`;
+    svg.innerHTML=s;
+    msg.className='labmsg'+(broke?' boom':'');
+    msg.textContent=f<20?'地層平平的，很平靜。把拉桿往右拉，加大推擠的力量。':f<55?'岩層被兩邊的力量擠得彎起來了，這叫「褶皺」。':f<90?'力量越存越多，岩層快撐不住了……再用力一點！':'啪！岩層斷開、錯動，形成「斷層」。能量變成地震波傳出去，地震發生了！';
+  }
+  force.addEventListener('input',draw);
+  $('#labReset').onclick=()=>{force.value=0;draw();};
+  draw();
+
+  /* ---- 闖關遊戲 ---- */
+  const LEVELS=[
+    {name:'證物大考驗',badge:'證物神探',desc:'小偵探出的挑戰題，看照片猜岩石！',qs:[
+      {photo:'2b68e130acc805754c488acf7bc72212',q:'這是人造還是天然的岩石？是哪一種岩石？',opts:['天然，磨石子','天然，花崗岩','人造，抿石子'],ans:2,explain:'因為它帶有許多小石頭（答案僅供參考）',by:'林子硯'},
+      {photo:'53a7965e370c42c4dadb3b26b79bab0b',q:'這是哪一種石頭，為什麼會亮亮的？',opts:['磨石子，因為經過研磨、拋光而發出亮光','大理岩，因為經過研磨、拋光而發出亮光','磨石子，因為學生長時間在上面走動而被磨平、有亮光'],ans:0,explain:'答案僅供參考',by:'林子硯'},
+      {photo:'610685097a5f0b5c3d0d8456fcc678b5',q:'這塊紀念碑的白斑是如何形成的？',opts:['碑文曾遭到水泥塗封，經年累月就掉了，剩餘是還沒掉的。','有人在上面亂畫','發霉'],ans:0,explain:'本碑係仁愛國小前身「基隆尋常高等小學校」勒立，謹誌校名，時在日治大正四年十一月十日（西元一九一五年）。臺灣光復後，碑文遭到水泥塗封，碑陰刻上「臺灣光復紀念碑」字樣。後來大部分水泥都剝落了。（答案僅供參考）',by:'陳熙璇、林子硯'}
+    ]},
+    {name:'岩石小常識',badge:'岩石博士',desc:'火成岩、沉積岩、變質岩，你分得清楚嗎？',qs:[
+      {q:'岩漿冷卻、變硬形成的岩石，是哪一類？',opts:['火成岩','沉積岩','變質岩'],ans:0,explain:'岩漿冷卻凝固形成的是火成岩，像安山岩、花崗岩、玄武岩。'},
+      {q:'泥沙一層一層堆積、壓緊變硬，有時還能找到化石的是？',opts:['變質岩','沉積岩','火成岩'],ans:1,explain:'沉積岩常看得到一層一層的紋路，像砂岩、頁岩。'},
+      {q:'大理岩是石灰岩在地底受到高溫高壓「變身」而成的，它屬於？',opts:['火成岩','人造石材','變質岩'],ans:2,explain:'岩石受高溫高壓改變而成的，是變質岩。'},
+      {q:'操場旁的抿石子地板，為什麼說它是「人造」的？',opts:['因為它是岩漿變成的','因為小石子是用水泥黏起來的','因為它會發光'],ans:1,explain:'抿石子是把天然小石子拌進水泥做成的，所以是人造石材。'},
+      {q:'看到學校一百多歲的紀念碑，偵探應該怎麼做？',opts:['拿石頭敲敲看是什麼聲音','在上面刻自己的名字','用眼睛觀察、用相機拍照就好'],ans:2,explain:'紀念碑、古蹟是大家的寶貝，不能敲、不能刻、不能爬。'}
+    ]},
+    {name:'地震與地層',badge:'地層小達人',desc:'岩層怎麼彎、怎麼斷，地震怎麼來？',qs:[
+      {q:'地層裡的岩石突然斷開、錯動的地方，叫做什麼？',opts:['斷層','褶皺','火山'],ans:0,explain:'岩層斷開、錯動的地方叫做斷層，斷層錯動會引發地震。'},
+      {q:'臺灣為什麼地震特別多？',opts:['因為臺灣常常下雨','因為臺灣在板塊交界，板塊一直互相擠壓','因為臺灣的山很高'],ans:1,explain:'臺灣位在菲律賓海板塊和歐亞板塊的交界，兩個板塊不停擠壓。'},
+      {q:'1999 年的 921 大地震，是哪一條斷層錯動造成的？',opts:['車籠埔斷層','山腳斷層','野柳斷層'],ans:0,explain:'921 大地震由車籠埔斷層錯動造成，規模 7.3。'},
+      {q:'哪一種地層，地震時通常搖得比較厲害？',opts:['堅硬的岩盤','鬆軟的泥沙地層','都一樣'],ans:1,explain:'鬆軟的泥沙地層會把搖晃放大，有些還可能發生土壤液化。'},
+      {q:'大地震把山坡的岩石震鬆了，之後遇到大雨，比較容易發生什麼？',opts:['土石流','下雪','海嘯'],ans:0,explain:'震鬆的土石遇上大雨，容易引發落石、山崩和土石流。'}
+    ]},
+    {name:'防災小勇士',badge:'防災小勇士',desc:'地震、土石流來了，要怎麼保護自己？',qs:[
+      {q:'在教室裡遇到地震，第一個動作是？',opts:['馬上衝出教室','趴下、掩護、穩住','站到窗戶旁邊看外面'],ans:1,explain:'先趴下，躲到桌子底下掩護，抓住桌腳穩住，等搖晃停止。'},
+      {q:'地震時在操場上，應該怎麼做？',opts:['跑回教室拿書包','靠在圍牆旁邊','遠離建築物、圍牆和電線桿，蹲低護頭'],ans:2,explain:'戶外要遠離可能倒下來的東西，蹲低保護頭部。'},
+      {q:'下列哪一個是土石流快來的前兆？',opts:['溪水突然變混濁，還有漂流木','天氣很晴朗','小鳥在唱歌'],ans:0,explain:'溪水變混濁、水位突然變化、山裡有轟隆聲，都是土石流前兆。'},
+      {q:'土石流衝下來了，要往哪裡跑？',opts:['順著溪水往下游跑','往溪流兩側的高處跑','躲在橋下'],ans:1,explain:'土石流會順著溪谷往下衝，要往溪流兩側的高處跑。'},
+      {q:'政府發布土石流「紅色警戒」，表示什麼？',opts:['可以去溪邊看熱鬧','雨量已達警戒值，要馬上撤離','只是提醒帶雨傘'],ans:1,explain:'紅色警戒代表實際雨量已達警戒值，會強制撤離，一定要馬上離開。'},
+      {q:'遇到緊急危險，要打哪支電話求救？',opts:['119','104','168'],ans:0,explain:'火災、受傷、災害要求救，請撥 119。'}
+    ]}
+  ];
+  const MED={gold:['金牌','#E2A72E','#FFF3C4'],silver:['銀牌','#9AA3AE','#EEF1F4'],bronze:['銅牌','#B87333','#F6E3D3']};
+  const medalSVG=(k,sz)=>{if(!k)return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="22" fill="none" stroke="var(--line)" stroke-width="4" stroke-dasharray="6 6"/><text x="32" y="44" text-anchor="middle" font-size="22" font-weight="900" fill="var(--ink2)">?</text></svg>`;const [,c,l]=MED[k];return `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 2h10l4 14H24zM34 2h10l-4 14h-6z" fill="#C2410C"/><circle cx="32" cy="38" r="22" fill="${c}"/><circle cx="32" cy="38" r="15" fill="${l}"/><path d="M32 28l3 7 7 .6-5.4 4.6 1.7 7L32 43.4 25.7 47.2l1.7-7L22 35.6l7-.6z" fill="${c}"/></svg>`;};
+  let best={};try{best=JSON.parse(localStorage.getItem('rockMedals')||'{}')||{};}catch(e){}
+  const saveBest=()=>{try{localStorage.setItem('rockMedals',JSON.stringify(best));}catch(e){}};
+  const gb=$('#gameBox');
+  let G=null;
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const medalOf=(r,n)=>r===n?'gold':r/n>=.6?'silver':'bronze';
+
+  function home(){
+    G=null;
+    const total=LEVELS.reduce((s,_,i)=>s+(best[i]?best[i].score:0),0),max=LEVELS.reduce((s,l)=>s+l.qs.length*10,0);
+    const done=LEVELS.every((_,i)=>best[i]);
+    gb.innerHTML=`<div class="levels">${LEVELS.map((l,i)=>`<button class="lv" type="button" data-lv="${i}"><span class="n">第 ${i+1} 關・${l.qs.length} 題</span><b>${esc(l.name)}</b><small>${esc(l.desc)}</small><span class="m">${medalSVG(best[i]&&best[i].medal,40)}${best[i]?`最佳 ${best[i].score} 分`:'還沒挑戰'}</span></button>`).join('')}</div>
+    <div class="walltop"><h3>我的獎章牆</h3><b>總分 ${total} / ${max}</b></div>
+    <div class="wall">${LEVELS.map((l,i)=>`<div class="${best[i]?'':'lock'}">${medalSVG(best[i]&&best[i].medal,56)}<span>${esc(l.badge)}</span><small>${best[i]?MED[best[i].medal][0]:'未解鎖'}</small></div>`).join('')}</div>
+    ${done?`<p class="cert">恭喜你！四關全部完成，成為「岩石防災網榮譽偵探」！</p>`:''}
+    ${Object.keys(best).length?`<p style="margin-top:14px;text-align:right"><button class="pillbtn" type="button" id="clr">清除紀錄</button></p>`:''}`;
+    gb.querySelectorAll('.lv').forEach(b=>b.onclick=()=>start(+b.dataset.lv));
+    const clr=$('#clr');if(clr)clr.onclick=()=>{if(clr.dataset.sure){best={};saveBest();home();}else{clr.dataset.sure='1';clr.textContent='再按一次確定清除';}};
+  }
+  function start(lv){
+    G={lv,i:0,score:0,right:0,qs:LEVELS[lv].qs.map(q=>{const o=shuffle(q.opts.map((t,k)=>({t,ok:k===q.ans})));return {...q,o};})};
+    ask();gb.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function ask(){
+    const L=LEVELS[G.lv],q=G.qs[G.i],n=G.qs.length;
+    gb.innerHTML=`<div class="gtop"><b>第 ${G.lv+1} 關・${esc(L.name)}　第 ${G.i+1} / ${n} 題</b><span class="sc">${G.score} 分</span></div>
+    <div class="bar"><i style="width:${G.i/n*100}%"></i></div>
+    <div class="qwrap${q.photo?'':' noimg'}">${q.photo?`<div class="qimg"><img src="${P(q.photo)}" alt="題目照片"></div>`:''}
+    <div class="qbody"><h3>${esc(q.q)}</h3>${q.by?`<p class="by">出題小偵探：${esc(q.by)}</p>`:''}
+    ${q.o.map((o,k)=>`<button class="choice" type="button" data-k="${k}"><span>${'ABCD'[k]}</span>${esc(o.t)}</button>`).join('')}
+    <div id="fb"></div></div></div>
+    <p style="margin-top:16px"><button class="pillbtn" type="button" id="quit">回關卡選單</button></p>`;
+    $('#quit').onclick=home;
+    gb.querySelectorAll('.choice').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  }
+  function answer(k){
+    const q=G.qs[G.i],ok=q.o[k].ok,btns=[...gb.querySelectorAll('.choice')];
+    btns.forEach((b,j)=>{b.disabled=true;if(q.o[j].ok)b.classList.add('right');});
+    if(!ok)btns[k].classList.add('wrong');
+    if(ok){G.score+=10;G.right++;}
+    gb.querySelector('.sc').textContent=G.score+' 分';
+    const last=G.i===G.qs.length-1;
+    $('#fb').innerHTML=`<div class="explain ${ok?'ok':'no'}"><b>${ok?'答對了！+10 分':'可惜，再想想！'}</b>${esc(q.explain)}</div><p style="margin-top:12px"><button class="btn" type="button" id="nx">${last?'看看我的成績':'下一題'}</button></p>`;
+    $('#nx').onclick=()=>{if(last)finish();else{G.i++;ask();}};
+    $('#nx').focus({preventScroll:true});
+  }
+  function finish(){
+    const n=G.qs.length,m=medalOf(G.right,n),L=LEVELS[G.lv];
+    const prev=best[G.lv];const rank={gold:3,silver:2,bronze:1};
+    if(!prev||G.score>prev.score||rank[m]>rank[prev.medal])best[G.lv]={score:Math.max(G.score,prev?prev.score:0),medal:prev&&rank[prev.medal]>rank[m]?prev.medal:m};
+    saveBest();
+    const next=G.lv<LEVELS.length-1?G.lv+1:null;
+    gb.innerHTML=`<div class="result">${medalSVG(m,140)}<h3>${MED[m][0]}！拿到「${esc(L.badge)}」獎章</h3><p class="lead">答對 ${G.right} / ${n} 題，得到 ${G.score} 分。${m==='gold'?'太厲害了，全部答對！':'再挑戰一次，拚金牌！'}</p>
+    <div class="row"><button class="btn ghost" type="button" id="again">再玩一次</button>${next!==null?`<button class="btn" type="button" id="next">挑戰第 ${next+1} 關</button>`:''}<button class="btn ghost" type="button" id="menu">看獎章牆</button></div></div>`;
+    const lv=G.lv;
+    $('#again').onclick=()=>start(lv);$('#menu').onclick=home;
+    if(next!==null)$('#next').onclick=()=>start(next);
+  }
+  home();
+}
+</script>
+</body>
+</html>
