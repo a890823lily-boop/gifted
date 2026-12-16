@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>防災包準備・岩石防災網</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+/* VOICE  occasion：給小朋友到長輩，像在玩打包遊戲
+   IDEA   出門避難前的「打包桌」：左邊一個大背包，右邊散落的東西
+   PICTURE 可以把東西拖進去的大背包，裝進去的物品會出現在背包上
+   COLOUR 沿用岩石防災網：紙張米色、墨色、火山橘；放對用青綠、放錯用紅
+   TYPE   Noto Sans TC 900 + 400
+   LAYOUT 筆電：背包在左、物品在右；手機：背包在上方（捲動時黏住），物品在下面 */
+.subnav{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none;width:100%}
+.subnav::-webkit-scrollbar{display:none}
+.subnav a{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:.85rem;display:inline-flex;align-items:center}
+.subnav a:hover{border-color:var(--or)}
+.subnav a.game{background:var(--or);color:var(--onOr);border-color:var(--or)}
+section[id]{scroll-margin-top:150px}
+.intro h1{font-size:clamp(2.1rem,5.4vw,3.4rem);font-weight:900;line-height:1.15}
+.intro h1 small{display:block;font-size:.5em;color:var(--or)}
+.intro .wrap{display:flex;flex-direction:column;gap:12px}
+
+/* 關卡切換 */
+.lvtabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.lvtab{min-height:56px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:900;font-size:1rem;display:inline-flex;align-items:center;gap:10px}
+.lvtab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lvtab svg{flex:none}
+
+/* 打包遊戲 */
+.pack{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:22px;align-items:start}
+.bagside{position:sticky;top:150px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 160px);overflow-y:auto}
+.bag{position:relative;background:var(--card);border:3px dashed var(--or);border-radius:30px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;transition:background .15s,transform .15s}
+.bag.over{background:var(--orSoft);border-style:solid}
+.bag.ok{animation:okp .4s}
+.bag.no{animation:nop .4s}
+@keyframes okp{50%{transform:scale(1.05)}}
+@keyframes nop{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.bag svg.bk{width:min(100%,170px);height:auto}
+.bag .cnt{font-weight:900;font-size:1.2rem}
+.bag .cnt b{color:var(--or);font-size:1.6rem}
+.inbag{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:40px;max-height:130px;overflow-y:auto}
+.inbag span{display:inline-flex;align-items:center;gap:4px;background:var(--tealSoft);border-radius:999px;padding:2px 10px 2px 4px;font-size:.78rem;font-weight:700}
+.inbag span svg{width:26px;height:26px}
+.msg{border-radius:20px;padding:12px 16px;font-size:.98rem;min-height:3.2em;background:var(--soft)}
+.msg b{display:block;font-size:1.1rem}
+.msg.ok{background:var(--tealSoft)}
+.msg.no{background:var(--redSoft)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}
+.item{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 12px;border-radius:22px;border:3px solid var(--line);background:var(--card);font-weight:900;font-size:.95rem;line-height:1.3;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;min-height:132px}
+.item:hover{border-color:var(--or)}
+.item svg{width:64px;height:64px;pointer-events:none}
+.item.packed{visibility:hidden}
+.item.bad{border-color:var(--red);background:var(--redSoft);animation:nop .4s}
+.item.reveal-no{border-color:var(--red);background:var(--redSoft);cursor:default}
+.item.reveal-no::after{content:"不用帶";position:absolute;top:6px;right:6px;background:var(--red);color:#fff;font-size:.68rem;padding:1px 8px;border-radius:999px}
+.item.lift{opacity:.35}
+.dragghost{position:fixed;z-index:200;pointer-events:none;width:110px;transform:translate(-50%,-50%) rotate(-6deg);box-shadow:0 12px 28px rgba(0,0,0,.25);opacity:.95}
+.how{color:var(--ink2);font-size:.9rem;margin-bottom:10px}
+.win{border:3px solid var(--teal);background:var(--tealSoft);border-radius:24px;padding:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.win h3{font-size:1.3rem;font-weight:900}
+.win p{font-size:.95rem}
+
+/* 第 2 關 */
+.quiz{background:var(--card);border:3px solid var(--or);border-radius:30px;padding:clamp(16px,3vw,28px);display:flex;flex-direction:column;gap:16px}
+.qtop{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:900}
+.qtop .sc{color:var(--or);font-size:1.2rem}
+.scene{background:var(--bg);border-radius:22px;padding:16px 20px;font-size:1.3rem;font-weight:900;line-height:1.5}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.opt{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:130px;border-radius:22px;border:3px solid var(--line);background:var(--bg);font-weight:900;font-size:1rem;padding:10px 6px}
+.opt svg{width:64px;height:64px}
+.opt:not(:disabled):hover{border-color:var(--or)}
+.opt.right{border-color:var(--teal);background:var(--tealSoft)}
+.opt.wrong{border-color:var(--red);background:var(--redSoft)}
+.opt:disabled{cursor:default}
+.fb{border-radius:18px;padding:12px 16px;font-size:1rem}
+.fb.ok{background:var(--tealSoft)}
+.fb.no{background:var(--redSoft)}
+.fb b{display:block;font-size:1.1rem}
+.done{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.done h3{font-size:clamp(1.5rem,4vw,2rem);font-weight:900}
+.done svg{animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.2) rotate(-30deg);opacity:0}}
+.medals{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.medals div{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 16px 4px 6px;font-weight:700;font-size:.85rem}
+
+/* 清單 */
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:14px}
+.why{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px}
+.why svg{width:64px;height:64px}
+.why b{display:block;font-size:1.1rem}
+.why p{color:var(--ink2);font-size:.9rem}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tips .card h3{font-size:1.15rem;font-weight:900;margin-bottom:6px}
+.tips ul{margin:0;padding-left:1.2em;font-size:.95rem}
+.tips li{margin:4px 0}
+.src{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px}
+.src a{display:block;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px;text-decoration:none;color:var(--ink);font-weight:700;font-size:.95rem}
+.src a small{display:block;color:var(--ink2);font-weight:400;font-size:.8rem}
+.src a:hover{border-color:var(--or)}
+
+@media (max-width:860px){
+  .pack{grid-template-columns:1fr}
+  .bagside{top:8px;z-index:5;background:var(--bg);padding-block:6px;max-height:none;overflow:visible}
+  .bag{flex-direction:row;flex-wrap:wrap;justify-content:center;padding:8px 12px;gap:4px 12px}
+  .bag svg.bk{width:96px}
+  .inbag{display:none}
+  .msg{min-height:0;font-size:.9rem;padding:8px 12px}
+  .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tips{grid-template-columns:1fr}
+}
+@media (max-width:460px){.tray{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.item{min-height:112px;font-size:.82rem;padding:8px 4px}.item svg{width:48px;height:48px}.scene{font-size:1.1rem}}
+</style>
+</head>
+<body>
+
+<header class="topbar gut">
+  <div class="wrap">
+    <a class="logo" href="index.html#home" aria-label="回岩石防災網首頁">
+      <svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="var(--orSoft)" stroke="var(--ink)" stroke-width="3.5"/><path d="M10 19c2-5 6-7 12-6" stroke="var(--or)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M24 24l10 10" stroke="var(--or)" stroke-width="5.5" stroke-linecap="round"/></svg>
+      <span>岩石防災網</span>
+    </a>
+    <span class="sp"></span>
+    <a class="pillbtn" href="index.html#home">回首頁</a>
+    <button class="pillbtn" type="button" id="bigBtn" aria-pressed="false">字放大</button>
+    <nav class="subnav" aria-label="單元目錄">
+      <a class="game" href="#game">闖關：打包防災包</a><a href="#list">為什麼要帶？</a><a href="#tips">準備小提醒</a><a href="#src">資料來源</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="intro band gut" style="padding-bottom:16px">
+    <div class="wrap">
+      <h1><small>單元三</small>防災包準備</h1>
+      <p class="lead">地震、颱風、土石流發生時，可能要馬上離開家。先把重要的東西裝在一個背包裡，放在容易拿到的地方，需要的時候拿了就走。來挑戰看看，你會不會打包？</p>
+    </div>
+  </section>
+
+  <section class="band gut" id="game" style="padding-top:16px">
+    <div class="wrap">
+      <div class="lvtabs" role="tablist" aria-label="關卡">
+        <button class="lvtab" role="tab" type="button" id="t1" aria-controls="lv1" aria-selected="true">第 1 關：打包防災包</button>
+        <button class="lvtab" role="tab" type="button" id="t2" aria-controls="lv2" aria-selected="false">第 2 關：這時候用哪個？</button>
+      </div>
+
+      <div id="lv1" role="tabpanel" aria-labelledby="t1">
+        <p class="how">把右邊<b>該帶的東西</b>拖進左邊的背包（也可以直接點一下東西）。放錯了會告訴你為什麼。</p>
+        <div class="pack">
+          <div class="bagside">
+            <div class="bag" id="bag" aria-label="防災背包">
+              <svg class="bk" viewBox="0 0 200 220" aria-hidden="true">
+                <path d="M70 40V26a30 30 0 0 1 60 0v14" stroke="#7A2B10" stroke-width="10" fill="none" stroke-linecap="round"/>
+                <path d="M30 80c0-26 20-44 46-44h48c26 0 46 18 46 44v110a20 20 0 0 1-20 20H50a20 20 0 0 1-20-20z" fill="#C2410C"/>
+                <path d="M30 96h140" stroke="#9A3209" stroke-width="5"/>
+                <rect x="52" y="122" width="96" height="70" rx="14" fill="#E2622B"/>
+                <path d="M62 136h76" stroke="#9A3209" stroke-width="4" stroke-linecap="round"/>
+                <rect x="88" y="150" width="24" height="24" rx="4" fill="#FFFDF8"/><path d="M100 154v16M92 162h16" stroke="#C8261B" stroke-width="5"/>
+                <path d="M30 120h-8a8 8 0 0 0-8 8v40a8 8 0 0 0 8 8h8M170 120h8a8 8 0 0 1 8 8v40a8 8 0 0 1-8 8h-8" fill="#9A3209"/>
+                <text x="100" y="78" text-anchor="middle" font-size="22" font-weight="900" fill="#FFFDF8" font-family="Noto Sans TC,sans-serif">防災包</text>
+              </svg>
+              <p class="cnt">已裝 <b id="cnt">0</b> / <span id="tot">13</span></p>
+              <div class="inbag" id="inbag"></div>
+            </div>
+            <p class="msg" id="msg" aria-live="polite">拖一樣東西進背包試試看！</p>
+            <div class="ctl"><button class="btn ghost" type="button" id="answer">看答案</button><button class="btn ghost" type="button" id="reset">重來</button></div>
+          </div>
+          <div>
+            <div class="tray" id="tray"></div>
+            <div id="win" style="margin-top:16px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="lv2" role="tabpanel" aria-labelledby="t2" hidden>
+        <div class="quiz" id="quiz" aria-live="polite"></div>
+      </div>
+
+      <div class="medals" id="medals"></div>
+    </div>
+  </section>
+
+  <section class="band gut tint" id="list">
+    <div class="wrap">
+      <div class="sechead"><h2 class="h2">防災包裡的 13 樣東西，為什麼要帶？</h2><p class="lead">停水、停電、電話和網路不通時，這些東西能幫你撐過去、被找到、保護身體。</p></div>
+      <div class="list" id="whyList"></div>
+    </div>
+  </section>
+
+  <section class="band gut" id="tips">
+    <div class="wrap">
+      <div class="sechead"><h2 class="h2">準備小提醒</h2></div>
+      <div class="tips">
+        <div class="card"><h3>放在哪裡？</h3><ul><li>放在門口、床邊等<b>一拿就能走</b>的地方，全家人都知道在哪裡。</li><li>背包不要太重，要<b>背得動、跑得動</b>。</li><li>家裡每個人可以各準備一包。</li></ul></div>
+        <div class="card"><h3>依照家人的需要加東西</h3><ul><li>小寶寶：奶粉、奶瓶、尿布。</li><li>長輩：老花眼鏡、假牙用品、慢性病的藥。</li><li>有寵物：飼料、水、牽繩。</li><li>行動不方便的家人：需要的輔具和用品。</li></ul></div>
+        <div class="card"><h3>定期檢查</h3><ul><li>水、食物、藥品、電池都有<b>保存期限</b>，過期就換新的。</li><li>可以在每年 <b>9 月 21 日國家防災日</b>前，和家人一起檢查一次。</li><li>衣服依季節換：冬天放保暖衣物，夏天放輕便雨衣。</li></ul></div>
+        <div class="card"><h3>搭配其他單元</h3><ul><li>把<a href="phone.html#family">家人聯絡卡</a>影印一份放進防災包。</li><li>先和家人約好<b>集合地點</b>和 <b>1991</b> 留言用的號碼。</li><li>發生災害時，<b>人比東西重要</b>，來不及就先跑，不要回頭拿東西。</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band gut tint" id="src">
+    <div class="wrap">
+      <div class="sechead"><h2 class="h2">資料來源</h2><p class="lead">本單元參考台灣政府機關公布的緊急避難包準備資料。</p></div>
+      <div class="src">
+        <a href="https://www.nfa.gov.tw/" rel="noopener">內政部消防署<small>緊急避難包準備</small></a>
+        <a href="https://disaster.edu.tw/" rel="noopener">教育部防災教育資訊網<small>家庭與校園防災</small></a>
+        <a href="https://bear.emic.gov.tw/" rel="noopener">消防防災館<small>內政部消防署防災宣導</small></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot gut">
+  <div class="wrap">
+    <p><b>岩石防災網</b>・防災包準備・<a href="phone.html">上一個單元：緊急電話</a></p>
+    <p class="sos">緊急求救請撥 119</p>
+  </div>
+</footer>
+
+<script>
+{
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const root=document.documentElement;
+  try{if(localStorage.getItem('rockBig')==='1')root.classList.add('big');}catch(e){}
+  const big=$('#bigBtn');
+  const paintBig=()=>{const on=root.classList.contains('big');big.setAttribute('aria-pressed',String(on));big.textContent=on?'字變回來':'字放大';};
+  paintBig();
+  big.addEventListener('click',()=>{root.classList.toggle('big');try{localStorage.setItem('rockBig',root.classList.contains('big')?'1':'0');}catch(e){}paintBig();});
+
+  /* ---- 物品圖示 ---- */
+  const S=b=>`<svg viewBox="0 0 64 64" aria-hidden="true">${b}</svg>`;
+  const IC={
+    water:S('<rect x="22" y="6" width="20" height="8" rx="2" fill="#1D5FA8"/><path d="M20 18c0-3 2-4 4-4h16c2 0 4 1 4 4v38a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z" fill="#BFE0F5" stroke="#1D5FA8" stroke-width="3"/><path d="M22 32h20v22H22z" fill="#7FB3F0"/><rect x="20" y="24" width="24" height="8" fill="#1D5FA8"/>'),
+    food:S('<rect x="6" y="26" width="30" height="30" rx="4" fill="#D9A066" stroke="#8A5A36" stroke-width="3"/><g fill="#8A5A36"><circle cx="14" cy="34" r="2"/><circle cx="28" cy="34" r="2"/><circle cx="21" cy="42" r="2"/><circle cx="14" cy="50" r="2"/><circle cx="28" cy="50" r="2"/></g><rect x="36" y="18" width="22" height="38" rx="4" fill="#9AA3AE" stroke="#545862" stroke-width="3"/><rect x="36" y="28" width="22" height="16" fill="#C2410C"/>'),
+    torch:S('<path d="M10 22h22l8 8v4l-8 8H10z" fill="#545862"/><rect x="40" y="24" width="8" height="16" rx="2" fill="#F6C453"/><path d="M50 22l10-6M50 32h12M50 42l10 6" stroke="#F6C453" stroke-width="4" stroke-linecap="round"/><rect x="14" y="28" width="6" height="8" rx="2" fill="#C2410C"/>'),
+    battery:S('<rect x="6" y="20" width="18" height="34" rx="3" fill="#1F2430"/><rect x="11" y="15" width="8" height="5" rx="1" fill="#9AA3AE"/><rect x="6" y="20" width="18" height="12" rx="3" fill="#E2A72E"/><rect x="30" y="14" width="28" height="42" rx="6" fill="#0F766E"/><rect x="36" y="22" width="16" height="22" rx="2" fill="#D5F0EB"/><path d="M45 25l-5 9h5l-2 8 6-10h-5z" fill="#0F766E"/>'),
+    radio:S('<path d="M14 18l30-10" stroke="#545862" stroke-width="3" stroke-linecap="round"/><rect x="6" y="18" width="52" height="38" rx="6" fill="#B07A0A"/><circle cx="22" cy="38" r="11" fill="#1F2430"/><circle cx="22" cy="38" r="5" fill="#545862"/><rect x="38" y="26" width="14" height="8" rx="2" fill="#FFF3C4"/><circle cx="41" cy="46" r="3" fill="#FFFDF8"/><circle cx="50" cy="46" r="3" fill="#FFFDF8"/>'),
+    whistle:S('<path d="M8 30h26a14 14 0 1 1-14 14H8z" fill="#C8261B"/><rect x="8" y="26" width="16" height="8" rx="2" fill="#9A1B12"/><circle cx="34" cy="44" r="5" fill="#FFFDF8"/><path d="M46 18l6-8M52 24l9-4M42 14l1-9" stroke="#C8261B" stroke-width="3.5" stroke-linecap="round"/>'),
+    aid:S('<path d="M24 14v-4h16v4" stroke="#1F2430" stroke-width="3" fill="none"/><rect x="6" y="14" width="52" height="40" rx="6" fill="#FFFDF8" stroke="#C8261B" stroke-width="3"/><path d="M28 22h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#C8261B"/>'),
+    medicine:S('<rect x="14" y="8" width="24" height="10" rx="2" fill="#0F766E"/><rect x="12" y="18" width="28" height="38" rx="5" fill="#F2E9D6" stroke="#545862" stroke-width="3"/><rect x="16" y="28" width="20" height="14" fill="#FFFDF8"/><path d="M22 35h8" stroke="#C2410C" stroke-width="3"/><rect x="40" y="36" width="20" height="10" rx="5" fill="#E86A2C" transform="rotate(-30 50 41)"/><path d="M47 37l4 8" stroke="#FFFDF8" stroke-width="2"/>'),
+    rain:S('<path d="M32 8c-6 0-10 4-10 8l-12 36a4 4 0 0 0 4 4h36a4 4 0 0 0 4-4L42 16c0-4-4-8-10-8z" fill="#F6C453" stroke="#B07A0A" stroke-width="3"/><circle cx="32" cy="18" r="6" fill="#FFF3C4"/><path d="M32 26v28" stroke="#B07A0A" stroke-width="2"/><circle cx="36" cy="34" r="2" fill="#B07A0A"/><circle cx="36" cy="44" r="2" fill="#B07A0A"/>'),
+    mask:S('<path d="M6 26c4-2 6 2 8 4M58 26c-4-2-6 2-8 4M8 44c4 2 6-2 8-4M56 44c-4 2-6-2-8-4" stroke="#545862" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M14 24c12-4 24-4 36 0v16c-12 6-24 6-36 0z" fill="#BFE0F5" stroke="#1D5FA8" stroke-width="3"/><path d="M16 30h32M16 36h32" stroke="#7FB3F0" stroke-width="2"/>'),
+    idcopy:S('<rect x="10" y="10" width="40" height="48" rx="3" fill="#FFFDF8" stroke="#545862" stroke-width="3"/><rect x="16" y="18" width="28" height="18" rx="3" fill="#BFE0F5"/><circle cx="24" cy="27" r="4" fill="#545862"/><path d="M31 24h10M31 30h8M16 44h28M16 50h20" stroke="#545862" stroke-width="2.5"/><rect x="32" y="46" width="30" height="16" rx="4" fill="#C2410C"/><text x="47" y="58" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="sans-serif">影本</text>'),
+    cash:S('<rect x="6" y="18" width="46" height="26" rx="3" fill="#8FB98A" stroke="#2F7D4A" stroke-width="3"/><rect x="12" y="24" width="46" height="26" rx="3" fill="#B7D9A8" stroke="#2F7D4A" stroke-width="3"/><circle cx="35" cy="37" r="7" fill="#2F7D4A"/><text x="35" y="41" text-anchor="middle" font-size="10" font-weight="900" fill="#fff" font-family="sans-serif">$</text>'),
+    hygiene:S('<path d="M8 28h30v28H8z" fill="#FFFDF8" stroke="#545862" stroke-width="3"/><path d="M16 28c2-8 6-12 8-12s4 6 6 12" fill="#FFFDF8" stroke="#545862" stroke-width="3"/><rect x="12" y="38" width="22" height="8" fill="#BFE0F5"/><rect x="44" y="10" width="6" height="34" rx="3" fill="#7FB3F0"/><rect x="42" y="44" width="10" height="14" rx="3" fill="#1D5FA8"/>'),
+    exam:S('<rect x="10" y="6" width="40" height="52" rx="3" fill="#FFFDF8" stroke="#545862" stroke-width="3"/><path d="M16 20h20M16 28h28M16 36h28M16 44h22" stroke="#9AA3AE" stroke-width="2.5"/><text x="46" y="20" text-anchor="end" font-size="13" font-weight="900" fill="#C8261B" font-family="sans-serif">100</text>'),
+    tcard:S('<rect x="14" y="6" width="36" height="52" rx="5" fill="#F6C453" stroke="#B07A0A" stroke-width="3"/><rect x="19" y="12" width="26" height="22" rx="3" fill="#BFE0F5"/><path d="M32 16l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#C2410C"/><path d="M20 40h24M20 46h18M20 52h22" stroke="#B07A0A" stroke-width="2.5"/>'),
+    console:S('<rect x="4" y="18" width="56" height="30" rx="14" fill="#6D4AA8"/><rect x="20" y="22" width="24" height="18" rx="3" fill="#1F2430"/><path d="M12 30v8M8 34h8" stroke="#FFFDF8" stroke-width="3"/><circle cx="50" cy="31" r="3" fill="#F6C453"/><circle cx="54" cy="37" r="3" fill="#E86A2C"/>'),
+    dryer:S('<path d="M8 18a14 14 0 0 1 14-14h20v26H22A14 14 0 0 1 8 18z" fill="#E86A2C"/><circle cx="22" cy="17" r="6" fill="#FFFDF8"/><rect x="42" y="8" width="8" height="18" fill="#9A3209"/><path d="M22 30l4 20h8l-2-20" fill="#C2410C"/><path d="M30 50c0 6 10 6 14 2s10-2 12 2" stroke="#1F2430" stroke-width="2.5" fill="none"/><rect x="54" y="52" width="6" height="6" fill="#1F2430"/>'),
+    teddy:S('<circle cx="16" cy="14" r="8" fill="#A8774E"/><circle cx="48" cy="14" r="8" fill="#A8774E"/><circle cx="32" cy="24" r="16" fill="#C98B5A"/><ellipse cx="32" cy="50" rx="20" ry="14" fill="#C98B5A"/><circle cx="26" cy="22" r="2.5" fill="#1F2430"/><circle cx="38" cy="22" r="2.5" fill="#1F2430"/><ellipse cx="32" cy="30" rx="6" ry="4" fill="#F2C9A0"/><ellipse cx="32" cy="52" rx="10" ry="8" fill="#F2C9A0"/>'),
+    vase:S('<path d="M24 6h16v6c0 4 10 10 10 24 0 12-6 20-18 22-12-2-18-10-18-22 0-14 10-20 10-24z" fill="#BFE0F5" stroke="#1D5FA8" stroke-width="3" opacity=".9"/><path d="M20 30c8 4 16 4 24 0" stroke="#1D5FA8" stroke-width="2" fill="none"/><path d="M26 6c-2-4 2-4 6-2s6-2 6 2" stroke="#2F7D4A" stroke-width="3" fill="none"/>'),
+    skates:S('<path d="M10 14h14v20h20c6 0 12 4 12 10v4H10z" fill="#C2410C"/><path d="M14 20h8M14 26h8" stroke="#FFFDF8" stroke-width="2.5"/><rect x="8" y="48" width="50" height="4" fill="#545862"/><g fill="#1F2430"><circle cx="16" cy="56" r="5"/><circle cx="30" cy="56" r="5"/><circle cx="44" cy="56" r="5"/></g>')
+  };
+
+  /* ---- 物品資料：good=該帶 ---- */
+  const ITEMS=[
+    {id:'water',n:'飲用水',good:1,why:'停水的時候還是要喝水，人沒有水撐不久。準備夠全家喝好幾天的量。'},
+    {id:'food',n:'乾糧',good:1,why:'餅乾、罐頭等不用煮、放得久的食物，避難時可以補充體力。'},
+    {id:'torch',n:'手電筒',good:1,why:'停電或晚上可以照亮路，比點蠟燭安全，不會引起火災。'},
+    {id:'battery',n:'電池或行動電源',good:1,why:'給手電筒、收音機換電池，幫手機充電，才能和家人聯絡。'},
+    {id:'radio',n:'收音機',good:1,why:'停電、網路斷了，還能用收音機聽到政府的災情和避難消息。'},
+    {id:'whistle',n:'哨子',good:1,why:'被困住時，吹哨子比大聲喊更省力、聲音傳得更遠，讓救難人員找到你。'},
+    {id:'aid',n:'急救用品',good:1,why:'OK 繃、紗布、消毒用品，可以先處理擦傷、割傷等小傷口。'},
+    {id:'medicine',n:'常用藥品',good:1,why:'家人每天要吃的藥（像血壓藥）不能停，避難時藥局可能沒有開。'},
+    {id:'rain',n:'雨衣或保暖衣物',good:1,why:'避難時可能要淋雨、在戶外或避難所過夜，要保持身體乾燥和溫暖。'},
+    {id:'mask',n:'口罩',good:1,why:'擋住倒塌、火災時的灰塵和煙；避難所人多，也能減少生病傳染。'},
+    {id:'idcopy',n:'證件影本',good:1,why:'身分證、健保卡影本，可以證明身分、看醫生、申請救助。'},
+    {id:'cash',n:'現金',good:1,why:'停電時刷卡、手機付款可能都不能用，帶一些零錢和小鈔比較方便。'},
+    {id:'hygiene',n:'衛生用品',good:1,why:'衛生紙、濕紙巾、牙刷等，沒有水的時候也能保持清潔、不生病。'},
+    {id:'exam',n:'考卷',good:0,why:'避難時用不到考卷，還會占空間。'},
+    {id:'tcard',n:'寶可夢卡',good:0,why:'卡片很珍貴，但不是保命需要的東西，留在家裡就好。'},
+    {id:'console',n:'電動遊戲機',good:0,why:'很耗電，停電時沒地方充電，電池要留給手電筒和手機。'},
+    {id:'dryer',n:'吹風機',good:0,why:'要插電才能用，停電時派不上用場，又重又占空間。'},
+    {id:'teddy',n:'大玩偶',good:0,why:'大玩偶太占空間了，背包要留給更重要的東西。'},
+    {id:'vase',n:'玻璃花瓶',good:0,why:'又重又容易破，碎掉還可能割傷人。'},
+    {id:'skates',n:'直排輪',good:0,why:'很重、避難時用不到，路上有碎石也很危險。'}
+  ];
+  const GOOD=ITEMS.filter(x=>x.good);
+  $('#tot').textContent=GOOD.length;
+  $('#whyList').innerHTML=GOOD.map(x=>`<div class="why">${IC[x.id]}<div><b>${esc(x.n)}</b><p>${esc(x.why)}</p></div></div>`).join('');
+
+  /* ---- 獎章 ---- */
+  const MED={gold:['金牌','#E2A72E','#FFF3C4'],silver:['銀牌','#9AA3AE','#EEF1F4'],bronze:['銅牌','#B87333','#F6E3D3']};
+  const medal=(k,sz)=>k?`<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 2h10l4 14H24zM34 2h10l-4 14h-6z" fill="#C2410C"/><circle cx="32" cy="38" r="22" fill="${MED[k][1]}"/><circle cx="32" cy="38" r="15" fill="${MED[k][2]}"/><path d="M32 28l3 7 7 .6-5.4 4.6 1.7 7L32 43.4 25.7 47.2l1.7-7L22 35.6l7-.6z" fill="${MED[k][1]}"/></svg>`:`<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="22" fill="none" stroke="var(--line)" stroke-width="4" stroke-dasharray="6 6"/></svg>`;
+  const rank={gold:3,silver:2,bronze:1};
+  let best={};try{best=JSON.parse(localStorage.getItem('rockKit')||'{}')||{};}catch(e){}
+  const keep=(lv,m)=>{if(!best[lv]||rank[m]>rank[best[lv]])best[lv]=m;try{localStorage.setItem('rockKit',JSON.stringify(best));}catch(e){}paintMedals();};
+  function paintMedals(){
+    $('#medals').innerHTML=[['1','打包小高手'],['2','防災包達人']].map(([k,n])=>`<div>${medal(best[k],36)}<span>第 ${k} 關「${n}」：${best[k]?MED[best[k]][0]:'還沒拿到'}</span></div>`).join('');
+  }
+  paintMedals();
+
+  /* ---- 關卡切換 ---- */
+  const tabs=[$('#t1'),$('#t2')];
+  const pickLv=i=>tabs.forEach((t,j)=>{t.setAttribute('aria-selected',String(i===j));$('#lv'+(j+1)).hidden=i!==j;});
+  tabs.forEach((t,i)=>t.onclick=()=>pickLv(i));
+
+  /* ---- 第 1 關：拖曳打包 ---- */
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const tray=$('#tray'),bag=$('#bag'),msg=$('#msg');
+  let packed=new Set(),miss=0,peeked=false,finished=false;
+  function say(cls,title,text){msg.className='msg '+cls;msg.innerHTML=`<b>${esc(title)}</b>${esc(text)}`;}
+  function setup(){
+    packed=new Set();miss=0;peeked=false;finished=false;
+    tray.innerHTML=shuffle(ITEMS.slice()).map(x=>`<button class="item" type="button" data-id="${x.id}" aria-label="${esc(x.n)}，放進背包">${IC[x.id]}<span>${esc(x.n)}</span></button>`).join('');
+    tray.querySelectorAll('.item').forEach(bindDrag);
+    $('#win').innerHTML='';$('#answer').disabled=false;
+    say('','拖一樣東西進背包試試看！','也可以直接點一下東西，把它放進背包。');paint();
+  }
+  function paint(){
+    $('#cnt').textContent=packed.size;
+    $('#inbag').innerHTML=[...packed].map(id=>{const x=ITEMS.find(i=>i.id===id);return `<span>${IC[id]}${esc(x.n)}</span>`;}).join('');
+  }
+  function drop(id){
+    if(finished)return;
+    const x=ITEMS.find(i=>i.id===id),el=tray.querySelector(`[data-id="${id}"]`);
+    if(!x||packed.has(id))return;
+    bag.classList.remove('ok','no');void bag.offsetWidth;
+    if(x.good){
+      packed.add(id);el.classList.add('packed');el.tabIndex=-1;bag.classList.add('ok');
+      say('ok','✓ '+x.n+'：放對了！',x.why);paint();
+      if(packed.size===GOOD.length)win();
+    }else{
+      miss++;bag.classList.add('no');el.classList.remove('bad');void el.offsetWidth;el.classList.add('bad');
+      setTimeout(()=>el.classList.remove('bad'),1200);
+      say('no','✗ '+x.n+'：不需要帶喔！',x.why);
+    }
+  }
+  function win(){
+    finished=true;$('#answer').disabled=true;
+    const m=peeked?null:miss===0?'gold':miss<=3?'silver':'bronze';
+    if(m)keep('1',m);
+    $('#win').innerHTML=`<div class="win">${medal(m,72)}<div><h3>${m?'防災包打包完成！拿到'+MED[m][0]:'這是正確答案'}</h3><p>${m?`放錯 ${miss} 次。${m==='gold'?'太厲害了，一次都沒放錯！':'再挑戰一次，拚金牌！'}`:'看過答案了，按「重來」再自己挑戰一次，就能拿獎章！'}</p></div><div class="ctl">${m?`<button class="btn" type="button" id="go2">挑戰第 2 關</button>`:''}</div></div>`;
+    const g=$('#go2');if(g)g.onclick=()=>{pickLv(1);$('#game').scrollIntoView({behavior:'smooth'});};
+  }
+  $('#answer').onclick=()=>{
+    peeked=true;
+    GOOD.forEach(x=>{if(!packed.has(x.id)){packed.add(x.id);tray.querySelector(`[data-id="${x.id}"]`).classList.add('packed');}});
+    ITEMS.filter(x=>!x.good).forEach(x=>{const el=tray.querySelector(`[data-id="${x.id}"]`);el.classList.add('reveal-no');el.title=x.why;});
+    paint();say('ok','這是正確答案','背包裡是該帶的 13 樣東西；右邊標「不用帶」的都不需要。往下看「為什麼要帶？」了解原因。');win();
+  };
+  $('#reset').onclick=setup;
+
+  /* 拖曳：滑鼠和手指都可以；沒有移動就當作「點一下」 */
+  function bindDrag(el){
+    let sx=0,sy=0,ghost=null,pid=null;
+    const over=(x,y)=>{const r=bag.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;};
+    el.addEventListener('pointerdown',e=>{if(finished||el.classList.contains('reveal-no'))return;pid=e.pointerId;sx=e.clientX;sy=e.clientY;el.setPointerCapture(pid);});
+    el.addEventListener('pointermove',e=>{
+      if(e.pointerId!==pid)return;
+      if(!ghost&&Math.hypot(e.clientX-sx,e.clientY-sy)>8){ghost=el.cloneNode(true);ghost.classList.add("dragghost");ghost.removeAttribute('id');document.body.appendChild(ghost);el.classList.add('lift');}
+      if(ghost){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';bag.classList.toggle('over',over(e.clientX,e.clientY));}
+    });
+    const end=e=>{
+      if(e.pointerId!==pid)return;pid=null;
+      if(ghost){const hit=over(e.clientX,e.clientY);ghost.remove();ghost=null;el.classList.remove('lift');bag.classList.remove('over');if(hit)drop(el.dataset.id);else say('','差一點！','要把東西拖到背包上面再放開喔。');el.dataset.dragged='1';}
+    };
+    el.addEventListener('pointerup',end);
+    el.addEventListener('pointercancel',e=>{if(ghost){ghost.remove();ghost=null;el.classList.remove('lift');bag.classList.remove('over');}pid=null;});
+    el.addEventListener('click',()=>{if(el.dataset.dragged){delete el.dataset.dragged;return;}if(!el.classList.contains('reveal-no'))drop(el.dataset.id);});
+  }
+  setup();
+
+  /* ---- 第 2 關：這時候用哪個？ ---- */
+  const QS=[
+    {q:'晚上停電了，家裡一片黑，要走到門口。',a:'torch',o:['torch','radio','cash','mask'],e:'手電筒可以照亮路，比點蠟燭安全。'},
+    {q:'被困在倒下來的櫃子後面，喊到喉嚨好痛。',a:'whistle',o:['whistle','water','idcopy','hygiene'],e:'吹哨子比大聲喊省力，聲音傳得更遠。'},
+    {q:'停電又沒有網路，想知道政府說要去哪裡避難。',a:'radio',o:['battery','radio','aid','rain'],e:'收音機不用網路，也能聽到災情和避難消息。'},
+    {q:'商店停電了，不能刷卡、也不能用手機付錢。',a:'cash',o:['idcopy','cash','food','torch'],e:'停電時現金最好用，記得帶一些零錢和小鈔。'},
+    {q:'阿嬤每天都要吃血壓藥，可是避難時藥局沒開。',a:'medicine',o:['aid','hygiene','medicine','food'],e:'常用藥品要準備在防災包裡，不能停藥。'},
+    {q:'跑去避難時跌倒，膝蓋擦傷流血了。',a:'aid',o:['mask','aid','rain','whistle'],e:'急救用品裡的消毒用品和 OK 繃，可以先處理傷口。'},
+    {q:'到了避難所，要登記身分才能領物資和看醫生。',a:'idcopy',o:['cash','radio','idcopy','battery'],e:'證件影本可以證明身分，申請救助、看病都用得到。'},
+    {q:'附近房子倒塌，空氣裡都是灰塵。',a:'mask',o:['mask','rain','water','torch'],e:'戴口罩可以擋住灰塵和煙。'}
+  ];
+  let qi=0,sc=0,order=[];
+  const nm=id=>ITEMS.find(x=>x.id===id).n;
+  function qStart(){qi=0;sc=0;order=shuffle(QS.map((_,i)=>i));qAsk();}
+  function qAsk(){
+    const s=QS[order[qi]];
+    $('#quiz').innerHTML=`<div class="qtop"><span>第 2 關・第 ${qi+1} / ${QS.length} 題</span><span class="sc">答對 ${sc} 題</span></div>
+      <p class="scene">${esc(s.q)}<br>防災包裡的哪一樣東西最能幫上忙？</p>
+      <div class="opts">${shuffle(s.o.slice()).map(id=>`<button class="opt" type="button" data-id="${id}">${IC[id]}${esc(nm(id))}</button>`).join('')}</div><div id="qfb"></div>`;
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>qAns(b.dataset.id));
+  }
+  function qAns(id){
+    const s=QS[order[qi]],ok=id===s.a,last=qi===QS.length-1;
+    document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.id===s.a)b.classList.add('right');else if(b.dataset.id===id)b.classList.add('wrong');});
+    if(ok)sc++;
+    $('#quiz .sc').textContent='答對 '+sc+' 題';
+    $('#qfb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'答對了！':'答案是「'+esc(nm(s.a))+'」'}</b>${esc(s.e)}</div><p style="margin-top:12px"><button class="btn" type="button" id="qn">${last?'看結果':'下一題'}</button></p>`;
+    $('#qn').onclick=()=>{if(last)qDone();else{qi++;qAsk();}};
+    $('#qn').focus({preventScroll:true});
+  }
+  function qDone(){
+    const n=QS.length,m=sc===n?'gold':sc/n>=.6?'silver':'bronze';keep('2',m);
+    const both=best['1']&&best['2'];
+    $('#quiz').innerHTML=`<div class="done">${medal(m,130)}<h3>${MED[m][0]}！答對 ${sc} / ${n} 題</h3><p class="lead">${m==='gold'?'每樣東西什麼時候用，你都知道！':'再玩一次，拚金牌！'}${both?'兩關都過了，你是「防災包達人」！':''}</p><button class="btn" type="button" id="qr">再玩一次</button></div>`;
+    $('#qr').onclick=qStart;
+  }
+  qStart();
+}
+</script>
+</body>
+</html>
