@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>緊急電話・岩石防災網</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+/* VOICE  occasion：給小朋友到長輩，冷靜、清楚
+   IDEA   手機撥號畫面＋放在書包裡的家人聯絡卡
+   PICTURE 四顆大號碼按鈕；點了就打開說明和練習撥號鍵盤
+   COLOUR 沿用岩石防災網：紙張米色、墨色、火山橘；119 紅、110 藍、112 青綠、1991 金
+   TYPE   Noto Sans TC 900 + 400
+   LAYOUT 筆電：號碼在左、說明在右；手機：號碼兩兩一排，說明接在下面 */
+.subnav{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none;width:100%}
+.subnav::-webkit-scrollbar{display:none}
+.subnav a{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:.85rem;display:inline-flex;align-items:center}
+.subnav a:hover{border-color:var(--or)}
+.subnav a.game{background:var(--or);color:var(--onOr);border-color:var(--or)}
+section[id]{scroll-margin-top:150px}
+
+.intro h1{font-size:clamp(2.1rem,5.4vw,3.4rem);font-weight:900;line-height:1.15}
+.intro h1 small{display:block;font-size:.5em;color:var(--or)}
+.intro .wrap{display:flex;flex-direction:column;gap:12px}
+.calm{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.calm span{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 16px;font-weight:700;font-size:.9rem}
+.calm b{color:var(--or)}
+
+/* 號碼 */
+.dial{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.num{--c:#B42318;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:3px solid var(--line);background:var(--card);border-radius:26px;padding:16px 18px;min-height:150px;transition:transform .15s,border-color .15s}
+.num:hover{border-color:var(--c);transform:translateY(-3px)}
+.num[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+.num .d{font-size:clamp(2.6rem,7vw,3.4rem);font-weight:900;line-height:1.05;color:var(--c);letter-spacing:.02em}
+.num b{font-size:1.1rem}
+.num small{color:var(--ink2);font-size:.82rem;line-height:1.5}
+.n119{--c:#C8261B}.n110{--c:#1D5FA8}.n112{--c:#0F766E}.n1991{--c:#B07A0A}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .n119{--c:#FF7B6E}:root:not([data-theme=light]) .n110{--c:#7FB3F0}:root:not([data-theme=light]) .n112{--c:#3CC4B6}:root:not([data-theme=light]) .n1991{--c:#F0C150}}
+:root[data-theme=dark] .n119{--c:#FF7B6E}:root[data-theme=dark] .n110{--c:#7FB3F0}:root[data-theme=dark] .n112{--c:#3CC4B6}:root[data-theme=dark] .n1991{--c:#F0C150}
+
+.detail{--c:#B42318;background:var(--card);border:3px solid var(--c);border-radius:28px;padding:clamp(18px,3vw,26px);display:flex;flex-direction:column;gap:16px}
+.detail h3{font-size:1.6rem;font-weight:900;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.detail h3 span{color:var(--c);font-size:2.2rem}
+.detail h4{font-size:1.05rem;font-weight:900;margin-bottom:4px}
+.detail ul{margin:0;padding-left:1.2em;font-size:.98rem}
+.detail li{margin:3px 0}
+.say{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:s}
+.say li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:start;counter-increment:s;margin:0}
+.say li::before{content:counter(s);width:38px;height:38px;border-radius:50%;background:var(--c);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.tip{background:var(--soft);border-radius:18px;padding:12px 16px;font-size:.95rem}
+.tip b{color:var(--red)}
+
+/* 練習撥號 */
+.pad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;border-top:2px dashed var(--line);padding-top:16px}
+.screen{background:#1F2430;color:#fff;border-radius:18px;padding:10px 16px;font-size:1.9rem;font-weight:900;letter-spacing:.12em;min-height:62px;text-align:center;font-variant-numeric:tabular-nums}
+.screen small{display:block;font-size:.75rem;letter-spacing:0;color:#C9BEAD;font-weight:700}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.keys button{min-height:56px;border-radius:18px;border:2px solid var(--line);background:var(--bg);font-size:1.4rem;font-weight:900}
+.keys button:active{background:var(--soft)}
+.keys .call{background:#1E9A4C;color:#fff;border-color:#1E9A4C;font-size:1rem}
+.keys .del{font-size:.95rem}
+.chat{display:flex;flex-direction:column;gap:8px}
+.chat p{border-radius:18px;padding:10px 14px;font-size:.95rem;max-width:92%}
+.chat .op{background:var(--soft);align-self:flex-start}
+.chat .me{background:var(--tealSoft);align-self:flex-end}
+.chat .hint{color:var(--ink2);font-size:.88rem;padding:0}
+.chat .ok{background:var(--tealSoft);font-weight:900}
+.chat .no{background:var(--redSoft);font-weight:700}
+.real{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.real .warn{flex:1 1 100%;background:var(--redSoft);border-radius:16px;padding:10px 14px;font-weight:700;font-size:.95rem}
+.btn.red{background:var(--red)}
+
+/* 學校電話、家人聯絡卡 */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.form{display:flex;flex-direction:column;gap:14px}
+.form h3{font-size:1.25rem;font-weight:900}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld>span{font-weight:700;font-size:.95rem}
+.row3{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.2fr);gap:8px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px}
+input[type=text],input[type=tel]{font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px 12px;width:100%;min-height:52px}
+input:focus{border-color:var(--or);outline:none}
+.save{font-size:.85rem;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.save i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.save.ok i{background:var(--teal)}
+.save.err{color:var(--red)}
+.save.err i{background:var(--red)}
+.priv{font-size:.85rem;color:var(--ink2);background:var(--soft);border-radius:14px;padding:8px 12px}
+.clear{align-self:flex-start;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:.85rem}
+.clear.sure{border-color:var(--red);color:var(--red)}
+
+.callcard{background:var(--card);border:3px solid var(--or);border-radius:26px;overflow:hidden}
+.callcard header{background:var(--or);color:var(--onOr);padding:12px 18px;font-weight:900;font-size:1.2rem;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.callcard .lines{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.cline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border-radius:18px;padding:10px 14px}
+.cline b{display:block;font-size:1rem}
+.cline small{color:var(--ink2);font-size:.82rem}
+.cline .tel{font-size:1.25rem;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cline a.go{min-height:48px;padding:0 18px;border-radius:999px;background:#1E9A4C;color:#fff;text-decoration:none;font-weight:900;display:inline-flex;align-items:center;font-size:.95rem;white-space:nowrap}
+.empty{color:var(--ink2);font-size:.95rem;padding:16px;text-align:center}
+
+.fcard{background:#FFFDF8;color:#1F2430;border:3px solid #1F2430;border-radius:22px;overflow:hidden;box-shadow:6px 6px 0 #C2410C}
+.fcard header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#C2410C;color:#fff}
+.fcard header b{font-size:1.25rem;font-weight:900;flex:1}
+.fcard header span{font-size:.85rem;font-weight:700}
+.fcard .bd{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.fcard .lab{font-size:.78rem;font-weight:900;color:#9A3209}
+.fcard .v{font-size:1.05rem;font-weight:700;overflow-wrap:anywhere}
+.fcard .v.blank{color:#A39B8B;font-weight:400}
+.fcard .fam{display:flex;flex-direction:column;gap:4px}
+.fcard .fam div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #E4D7BE;padding-bottom:4px}
+.fcard .fam a{color:#1F2430;font-weight:900;text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fcard .meet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fcard .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#1F2430;color:#fff;text-align:center}
+.fcard .strip div{padding:8px 2px;font-size:.72rem;line-height:1.3}
+.fcard .strip b{display:block;font-size:1.1rem}
+
+/* 該打哪一支 */
+.quiz{background:var(--card);border:3px solid var(--or);border-radius:30px;padding:clamp(16px,3vw,28px);display:flex;flex-direction:column;gap:16px}
+.qtop{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:900}
+.qtop .sc{color:var(--or);font-size:1.2rem}
+.scene{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;align-items:center;background:var(--bg);border-radius:22px;padding:16px}
+.scene svg{width:110px;height:110px}
+.scene p{font-size:1.3rem;font-weight:900;line-height:1.5}
+.opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.opt{min-height:72px;border-radius:20px;border:3px solid var(--line);background:var(--bg);font-weight:900;font-size:1.35rem;padding:6px}
+.opt small{display:block;font-size:.72rem;color:var(--ink2);font-weight:700}
+.opt:not(:disabled):hover{border-color:var(--or)}
+.opt.right{border-color:var(--teal);background:var(--tealSoft)}
+.opt.wrong{border-color:var(--red);background:var(--redSoft)}
+.opt:disabled{cursor:default}
+.opt.none{font-size:.95rem}
+.fb{border-radius:18px;padding:12px 16px;font-size:1rem}
+.fb.ok{background:var(--tealSoft)}
+.fb.no{background:var(--redSoft)}
+.fb b{display:block;font-size:1.1rem}
+.done{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.done h3{font-size:clamp(1.5rem,4vw,2rem);font-weight:900}
+
+.src{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px}
+.src a{display:block;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px;text-decoration:none;color:var(--ink);font-weight:700;font-size:.95rem}
+.src a small{display:block;color:var(--ink2);font-weight:400;font-size:.8rem}
+.src a:hover{border-color:var(--or)}
+
+@media (max-width:900px){.dial,.two{grid-template-columns:1fr}.pad{grid-template-columns:1fr}.opts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.num{min-height:128px;padding:14px}.row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row3 input:last-child{grid-column:1/-1}.scene{grid-template-columns:72px minmax(0,1fr)}.scene svg{width:72px;height:72px}.scene p{font-size:1.1rem}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.opt.none{grid-column:1/-1}.fcard .meet{grid-template-columns:1fr}.cline{grid-template-columns:1fr}.cline a.go{justify-content:center}}
+</style>
+</head>
+<body>
+
+<header class="topbar gut">
+  <div class="wrap">
+    <a class="logo" href="index.html#home" aria-label="回岩石防災網首頁">
+      <svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="var(--orSoft)" stroke="var(--ink)" stroke-width="3.5"/><path d="M10 19c2-5 6-7 12-6" stroke="var(--or)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M24 24l10 10" stroke="var(--or)" stroke-width="5.5" stroke-linecap="round"/></svg>
+      <span>岩石防災網</span>
+    </a>
+    <span class="sp"></span>
+    <a class="pillbtn" href="index.html#home">回首頁</a>
+    <button class="pillbtn" type="button" id="bigBtn" aria-pressed="false">字放大</button>
+    <nav class="subnav" aria-label="單元目錄">
+      <a href="#nums">緊急號碼</a><a href="#school">學校電話</a><a href="#family">家人聯絡卡</a><a class="game" href="#quiz">該打哪一支？</a><a href="#src">資料來源</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="intro band gut" style="padding-bottom:16px">
+    <div class="wrap">
+      <h1><small>單元二</small>緊急電話</h1>
+      <p class="lead">遇到火災、有人受傷、危險或大災害時，打對電話、說清楚，就能更快得到幫助。點一下號碼，看看什麼時候打、要說什麼，還能用鍵盤練習撥號。</p>
+      <div class="calm"><span>打電話前：<b>深呼吸，先冷靜</b></span><span>說清楚：<b>什麼事、在哪裡</b></span><span>對方說可以了<b>才掛電話</b></span></div>
+    </div>
+  </section>
+
+  <section class="band gut" id="nums" style="padding-top:16px">
+    <div class="wrap dial">
+      <div class="nums" role="group" aria-label="緊急電話號碼" id="numBtns"></div>
+      <div class="detail" id="detail" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="band gut tint" id="school">
+    <div class="wrap">
+      <div class="sechead"><h2 class="h2">學校電話</h2><p class="lead">把學校的電話填進來，需要找老師、請假或發生狀況時，一按就能打。</p></div>
+      <div class="two">
+        <div class="card form">
+          <h3>填寫學校電話</h3>
+          <label class="fld"><span>學校名稱</span><input type="text" id="sName" maxlength="20" placeholder="例：仁愛國小"></label>
+          <div class="fld"><span>電話（可以填三個：總機、學務處、健康中心……）</span>
+            <div class="row3"><input type="text" id="sL0" maxlength="8" placeholder="總機" aria-label="第 1 個電話的名稱"><input type="tel" id="sP0" maxlength="20" placeholder="02-1234-5678" aria-label="第 1 個電話號碼"><input type="text" id="sN0" maxlength="20" placeholder="備註（例：上課時間）" aria-label="第 1 個電話備註"></div>
+            <div class="row3"><input type="text" id="sL1" maxlength="8" placeholder="學務處" aria-label="第 2 個電話的名稱"><input type="tel" id="sP1" maxlength="20" placeholder="電話號碼" aria-label="第 2 個電話號碼"><input type="text" id="sN1" maxlength="20" placeholder="備註（例：分機 123）" aria-label="第 2 個電話備註"></div>
+            <div class="row3"><input type="text" id="sL2" maxlength="8" placeholder="健康中心" aria-label="第 3 個電話的名稱"><input type="tel" id="sP2" maxlength="20" placeholder="電話號碼" aria-label="第 3 個電話號碼"><input type="text" id="sN2" maxlength="20" placeholder="備註" aria-label="第 3 個電話備註"></div>
+          </div>
+          <p class="priv">填的資料只存在這台手機或電腦裡，不會上傳到網路。</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span class="save" id="sSave"><i></i><span>還沒填寫</span></span><button class="clear" type="button" id="sClear">清除</button></div>
+        </div>
+        <div class="callcard" id="schoolCard"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band gut" id="family">
+    <div class="wrap">
+      <div class="sechead"><h2 class="h2">家人聯絡卡</h2><p class="lead">和家人一起填。災害發生時，大家可能不在一起，先約好要打給誰、在哪裡集合、用哪支號碼在 1991 留言。填好後抄一份放書包，或拍照存在手機裡。</p></div>
+      <div class="two">
+        <div class="card form">
+          <label class="fld"><span>我的名字</span><input type="text" id="fMe" maxlength="12" placeholder="你的名字"></label>
+          <div class="fld"><span>家人（稱呼、電話）</span>
+            <div class="row2"><input type="text" id="fR0" maxlength="8" placeholder="例：媽媽" aria-label="家人 1 稱呼"><input type="tel" id="fT0" maxlength="20" placeholder="0912-345-678" aria-label="家人 1 電話"></div>
+            <div class="row2"><input type="text" id="fR1" maxlength="8" placeholder="例：爸爸" aria-label="家人 2 稱呼"><input type="tel" id="fT1" maxlength="20" placeholder="電話" aria-label="家人 2 電話"></div>
+            <div class="row2"><input type="text" id="fR2" maxlength="8" placeholder="例：阿嬤" aria-label="家人 3 稱呼"><input type="tel" id="fT2" maxlength="20" placeholder="電話" aria-label="家人 3 電話"></div>
+          </div>
+          <div class="fld"><span>住比較遠的親友（家附近的電話打不通時可以聯絡）</span>
+            <div class="row2"><input type="text" id="fR3" maxlength="8" placeholder="例：台中舅舅" aria-label="遠方親友稱呼"><input type="tel" id="fT3" maxlength="20" placeholder="電話" aria-label="遠方親友電話"></div>
+          </div>
+          <label class="fld"><span>集合地點①：家附近</span><input type="text" id="fM0" maxlength="24" placeholder="例：社區公園、學校操場"></label>
+          <label class="fld"><span>集合地點②：離家遠一點（家附近不能去時）</span><input type="text" id="fM1" maxlength="24" placeholder="例：里民活動中心、親戚家"></label>
+          <label class="fld"><span>1991 留言約好用的電話號碼</span><input type="tel" id="f1991" maxlength="20" placeholder="例：家裡的室內電話"></label>
+          <p class="priv">家人的資料只存在這台手機或電腦裡，不會上傳到網路。在學校的共用電腦填寫，用完記得按「清除」。</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span class="save" id="fSave"><i></i><span>還沒填寫</span></span><button class="clear" type="button" id="fClear">清除</button></div>
+        </div>
+        <div><div class="fcard" id="famCard"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band gut tint" id="quiz">
+    <div class="wrap">
+      <div class="sechead"><h2 class="h2">練習：該打哪一支？</h2><p class="lead">看看發生了什麼事，點一下你覺得該打的號碼。有些情況不需要打緊急電話喔！</p></div>
+      <div class="quiz" id="quizBox" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="band gut" id="src">
+    <div class="wrap">
+      <div class="sechead"><h2 class="h2">資料來源</h2><p class="lead">本單元參考台灣政府機關與電信業者公布的資料。</p></div>
+      <div class="src">
+        <a href="https://www.nfa.gov.tw/" rel="noopener">內政部消防署<small>119 火災、緊急救護</small></a>
+        <a href="https://www.npa.gov.tw/" rel="noopener">內政部警政署<small>110 報案</small></a>
+        <a href="https://www.ncc.gov.tw/" rel="noopener">國家通訊傳播委員會<small>112 手機緊急求救</small></a>
+        <a href="https://www.1991.tw/" rel="noopener">1991 報平安留言平台<small>中華電信</small></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot gut">
+  <div class="wrap">
+    <p><b>岩石防災網</b>・緊急電話・<a href="detective.html">上一個單元：校園岩石</a></p>
+    <p class="sos">緊急求救請撥 119</p>
+  </div>
+</footer>
+
+<script>
+{
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const telOf=s=>String(s).replace(/[^0-9+#]/g,'');
+  const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')||{};}catch(e){return {};}};
+  const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}};
+  const root=document.documentElement;
+  try{if(localStorage.getItem('rockBig')==='1')root.classList.add('big');}catch(e){}
+  const big=$('#bigBtn');
+  const paintBig=()=>{const on=root.classList.contains('big');big.setAttribute('aria-pressed',String(on));big.textContent=on?'字變回來':'字放大';};
+  paintBig();
+  big.addEventListener('click',()=>{root.classList.toggle('big');try{localStorage.setItem('rockBig',root.classList.contains('big')?'1':'0');}catch(e){}paintBig();});
+
+  /* ---- 四個緊急號碼 ---- */
+  const NUMS=[
+    {n:'119',t:'火災、救護',s:'失火、有人受傷或生病',
+     when:['看到失火、冒出濃煙','有人受重傷、昏倒叫不醒、沒有呼吸','有人被困住（電梯、倒塌的房子、淹水、土石流）'],
+     say:['發生什麼事：是「火災」還是「救護」','在哪裡：地址，或附近明顯的地標','有沒有人受傷、有幾個人','你的名字和電話'],
+     tip:'<b>不要先掛電話</b>，等對方說可以掛再掛。亂打、謊報 119 是違法的，還會耽誤真正需要幫忙的人。',
+     chat:[['op','119 您好，請問是火災還是救護？'],['me','救護！我同學在學校操場跌倒，叫不醒。'],['op','請問地址在哪裡？'],['me','在○○國小的操場，靠近司令台。'],['op','有幾個人受傷？還有呼吸嗎？'],['me','一個人，有在呼吸。老師在旁邊。'],['op','好，救護車馬上過去，電話先不要掛。']]},
+    {n:'110',t:'報案',s:'遇到壞人、危險、車禍',
+     when:['看到有人搶劫、打架、偷東西','被陌生人跟蹤、騷擾，覺得很害怕','發生車禍（有人受傷，也要打 119）','和家人走散、迷路找不到大人'],
+     say:['發生什麼事','在哪裡：地址，或附近明顯的地標','壞人長什麼樣子、往哪裡走了','你的名字和電話'],
+     tip:'先讓自己到<b>安全的地方</b>再打，例如便利商店、有很多人的地方。不要自己去追壞人。',
+     chat:[['op','110 您好，請問發生什麼事？'],['me','有一個陌生人一直跟著我。'],['op','你現在在哪裡？安全嗎？'],['me','我躲進學校旁邊的便利商店了。'],['op','很好，留在店裡，警察馬上過去。']]},
+    {n:'112',t:'手機緊急求救',s:'手機沒卡、沒訊號也能試',
+     when:['手機沒有插 SIM 卡，需要緊急求救','你的電信公司收不到訊號（但附近有別家的訊號）','手機上鎖了，也可以在緊急撥號畫面撥打'],
+     say:['撥通後會聽到語音','按「0」轉接 110 報案','按「9」轉接 119 消防、救護','接通後一樣說清楚：什麼事、在哪裡'],
+     tip:'112 是給<b>手機</b>用的緊急號碼，只有真的緊急時才能打。',
+     chat:[['op','（語音）這是緊急電話。報案請按 0，消防救護請按 9。'],['me','（按 9）'],['op','119 您好，請問是火災還是救護？']]},
+    {n:'1991',t:'報平安留言',s:'大災害後，跟家人說「我平安」',
+     when:['大地震、颱風等重大災害後，電話一直打不通','想讓家人知道你平安，或想聽家人有沒有留言'],
+     say:['撥 1991，聽語音說明','選「留言」或「聽留言」','輸入和家人<b>約好的電話號碼</b>（例如家裡的電話）','留言：我是誰、我平安、我在哪裡'],
+     tip:'1991 平台會在<b>重大災害發生時</b>開放，有時也會開放演練。也可以上網到 1991.tw 留言。和家人先約好要用哪個號碼，寫在下面的「家人聯絡卡」上。',
+     chat:[['op','（語音）歡迎使用 1991 報平安留言平台。留言請按 1，聽留言請按 2。'],['me','（按 1，輸入家裡的電話號碼）'],['me','媽媽，我是小明，我很平安，現在在學校操場和老師在一起。']]}
+  ];
+  let sel=0,typed='',realOpen=false;
+  $('#numBtns').innerHTML=NUMS.map((x,i)=>`<button class="num n${x.n}" type="button" data-i="${i}" aria-pressed="false"><span class="d">${x.n}</span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></button>`).join('');
+  const nb=[...document.querySelectorAll('.num')];
+  nb.forEach(b=>b.onclick=()=>{sel=+b.dataset.i;typed='';realOpen=false;render();if(innerWidth<900)$('#detail').scrollIntoView({behavior:'smooth',block:'start'});});
+  function render(){
+    const x=NUMS[sel],d=$('#detail');
+    nb.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===sel)));
+    d.className='detail n'+x.n;
+    d.innerHTML=`<h3><span>${x.n}</span>${esc(x.t)}</h3>
+      <div><h4>什麼時候打？</h4><ul>${x.when.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>
+      <div><h4>${x.n==='1991'?'怎麼用？':x.n==='112'?'打通以後':'電話裡要說清楚'}</h4><ol class="say">${x.say.map(s=>`<li><span>${s}</span></li>`).join('')}</ol></div>
+      <p class="tip">${x.tip}</p>
+      <div class="pad">
+        <div><div class="screen" id="scr"><small>練習按號碼（不會真的打出去）</small><span id="typed">${esc(typed)||'&nbsp;'}</span></div>
+          <div class="keys">${['1','2','3','4','5','6','7','8','9','*','0','#'].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}<button type="button" class="del" data-k="del">刪除</button><button type="button" class="call" data-k="call" style="grid-column:span 2">撥出（練習）</button></div></div>
+        <div class="chat" id="chat"><p class="hint">在左邊鍵盤按出 <b>${x.n}</b>，再按「撥出（練習）」，看看電話接通後會怎麼對話。</p></div>
+      </div>
+      <div class="real" id="real"></div>`;
+    d.querySelectorAll('.keys button').forEach(b=>b.onclick=()=>key(b.dataset.k));
+    paintReal();
+  }
+  function key(k){
+    const x=NUMS[sel],chat=$('#chat');
+    if(k==='del')typed=typed.slice(0,-1);
+    else if(k==='call'){
+      if(typed===x.n){chat.innerHTML=`<p class="ok">接通了！（這是練習）</p>`+x.chat.map(([w,t])=>`<p class="${w}">${esc(t)}</p>`).join('')+`<p class="hint">說完重要的事，等對方說可以掛，才掛電話。</p>`;}
+      else chat.innerHTML=`<p class="no">${typed?'號碼「'+esc(typed)+'」不對喔，':''}要按 ${x.n} 才對，再試一次！</p>`;
+      typed='';
+    }
+    else if(typed.length<6)typed+=k;
+    $('#typed').innerHTML=esc(typed)||'&nbsp;';
+  }
+  function paintReal(){
+    const x=NUMS[sel],r=$('#real');
+    if(!realOpen){r.innerHTML=`<button class="btn ghost" type="button" id="realBtn">真的需要撥打 ${x.n}</button>`;$('#realBtn').onclick=()=>{realOpen=true;paintReal();};return;}
+    r.innerHTML=`<p class="warn">只有真的發生緊急狀況才可以打。如果按了沒反應，請直接用電話撥 ${x.n}。</p><a class="btn red" href="tel:${x.n}">確定撥打 ${x.n}</a><button class="btn ghost" type="button" id="realNo">不用了</button>`;
+    $('#realNo').onclick=()=>{realOpen=false;paintReal();};
+  }
+  render();
+
+  /* ---- 學校電話 ---- */
+  const SK='rockSchool',sIds=['sName','sL0','sP0','sN0','sL1','sP1','sN1','sL2','sP2','sN2'];
+  let school=load(SK);
+  sIds.forEach(id=>{const f=$('#'+id);f.value=school[id]||'';f.addEventListener('input',()=>{school[id]=f.value;sSave();paintSchool();});});
+  function status(el,c,t){el.className='save '+c;el.querySelector('span').textContent=t;}
+  function sSave(){status($('#sSave'),store(SK,school)?'ok':'err',store(SK,school)?'已儲存在這台裝置':'無法儲存（瀏覽器不允許）');}
+  function paintSchool(){
+    const lines=[0,1,2].map(i=>({l:school['sL'+i]||['總機','學務處','健康中心'][i],p:(school['sP'+i]||'').trim(),n:school['sN'+i]||''})).filter(x=>x.p);
+    $('#schoolCard').innerHTML=`<header><span>${esc(school.sName||'我的學校')}</span><span>學校電話</span></header>
+      <div class="lines">${lines.length?lines.map(x=>`<div class="cline"><div><b>${esc(x.l)}</b><span class="tel">${esc(x.p)}</span>${x.n?`<small>　${esc(x.n)}</small>`:''}</div>${telOf(x.p)?`<a class="go" href="tel:${telOf(x.p)}">撥打</a>`:''}</div>`).join(''):'<p class="empty">在左邊填上電話，這裡就會出現可以按的撥打按鈕。</p>'}</div>`;
+  }
+  if(sIds.some(id=>school[id]))status($('#sSave'),'ok','已讀取這台裝置的資料');
+  paintSchool();
+  $('#sClear').onclick=function(){if(!this.classList.contains('sure')){this.classList.add('sure');this.textContent='再按一次確定清除';return;}school={};sIds.forEach(id=>$('#'+id).value='');try{localStorage.removeItem(SK);}catch(e){}this.classList.remove('sure');this.textContent='清除';status($('#sSave'),'','已清除');paintSchool();};
+
+  /* ---- 家人聯絡卡 ---- */
+  const FK='rockFamily',fIds=['fMe','fR0','fT0','fR1','fT1','fR2','fT2','fR3','fT3','fM0','fM1','f1991'];
+  let fam=load(FK);
+  fIds.forEach(id=>{const f=$('#'+id);f.value=fam[id]||'';f.addEventListener('input',()=>{fam[id]=f.value;const ok=store(FK,fam);status($('#fSave'),ok?'ok':'err',ok?'已儲存在這台裝置':'無法儲存（瀏覽器不允許）');paintFam();});});
+  const v=(s,ph)=>s&&s.trim()?`<div class="v">${esc(s)}</div>`:`<div class="v blank">${ph}</div>`;
+  function paintFam(){
+    const rows=[0,1,2].map(i=>({r:fam['fR'+i]||'',t:fam['fT'+i]||''})).filter(x=>x.r||x.t);
+    $('#famCard').innerHTML=`<header><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34S6 25 6 15a7 7 0 0 1 14-3 7 7 0 0 1 14 3c0 10-14 19-14 19z" fill="#fff"/></svg><b>家人聯絡卡</b><span>${esc(fam.fMe||'')}</span></header>
+      <div class="bd">
+        <div><div class="lab">家人電話</div><div class="fam">${rows.length?rows.map(x=>`<div><span>${esc(x.r||'家人')}</span>${telOf(x.t)?`<a href="tel:${telOf(x.t)}">${esc(x.t)}</a>`:`<span>${esc(x.t)}</span>`}</div>`).join(''):'<div class="v blank">還沒填寫</div>'}</div></div>
+        <div><div class="lab">遠方親友</div>${fam.fR3||fam.fT3?`<div class="fam"><div><span>${esc(fam.fR3||'親友')}</span>${telOf(fam.fT3||'')?`<a href="tel:${telOf(fam.fT3)}">${esc(fam.fT3)}</a>`:''}</div></div>`:'<div class="v blank">還沒填寫</div>'}</div>
+        <div class="meet"><div><div class="lab">集合地點①家附近</div>${v(fam.fM0,'還沒填寫')}</div><div><div class="lab">集合地點②遠一點</div>${v(fam.fM1,'還沒填寫')}</div></div>
+        <div><div class="lab">1991 留言用的號碼</div>${v(fam.f1991,'還沒填寫')}</div>
+      </div>
+      <div class="strip"><div><b>119</b>火災救護</div><div><b>110</b>報案</div><div><b>112</b>手機求救</div><div><b>1991</b>報平安</div></div>`;
+  }
+  if(fIds.some(id=>fam[id]))status($('#fSave'),'ok','已讀取這台裝置的資料');
+  paintFam();
+  $('#fClear').onclick=function(){if(!this.classList.contains('sure')){this.classList.add('sure');this.textContent='再按一次確定清除';return;}fam={};fIds.forEach(id=>$('#'+id).value='');try{localStorage.removeItem(FK);}catch(e){}this.classList.remove('sure');this.textContent='清除';status($('#fSave'),'','已清除');paintFam();};
+
+  /* ---- 該打哪一支？ ---- */
+  const IC={
+    fire:'<svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="52" fill="var(--orSoft)"/><path d="M55 22c10 16 26 24 26 46a26 26 0 0 1-52 0c0-12 8-18 12-28 4 8 6 12 10 12 0-12 0-20 4-30z" fill="#E8542C"/><path d="M55 56c6 8 12 10 12 20a12 12 0 0 1-24 0c0-6 6-10 12-20z" fill="#F6C453"/></svg>',
+    hurt:'<svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="52" fill="var(--orSoft)"/><rect x="18" y="66" width="74" height="16" rx="8" fill="#0F766E"/><circle cx="26" cy="66" r="12" fill="#F2C9A0"/><path d="M70 30h12v12h12v12H82v12H70V54H58V42h12z" fill="#C8261B"/></svg>',
+    stranger:'<svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="52" fill="var(--orSoft)"/><circle cx="38" cy="44" r="10" fill="#F2C9A0"/><path d="M24 90c0-16 6-28 14-28s14 12 14 28z" fill="#1D5FA8"/><circle cx="78" cy="38" r="12" fill="#545862"/><path d="M60 90c0-22 8-38 18-38s18 16 18 38z" fill="#545862"/><path d="M66 34h24" stroke="#1F2430" stroke-width="5"/></svg>',
+    rob:'<svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="52" fill="var(--orSoft)"/><rect x="40" y="46" width="30" height="26" rx="5" fill="#B07A0A"/><path d="M47 46v-6a8 8 0 0 1 16 0v6" stroke="#1F2430" stroke-width="4" fill="none"/><path d="M18 40l14 6M18 58h14M18 76l14-6M78 40l14 6" stroke="#C8261B" stroke-width="5" stroke-linecap="round"/></svg>',
+    phone:'<svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="52" fill="var(--orSoft)"/><rect x="36" y="18" width="38" height="70" rx="8" fill="#1F2430"/><rect x="41" y="26" width="28" height="48" rx="3" fill="#DCEEF4"/><path d="M78 22l14 14M92 22L78 36" stroke="#C8261B" stroke-width="5" stroke-linecap="round"/><text x="55" y="56" text-anchor="middle" font-size="13" font-weight="900" fill="#1F2430">SIM</text></svg>',
+    quake:'<svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="52" fill="var(--orSoft)"/><path d="M16 78h78" stroke="#6B675F" stroke-width="5"/><path d="M54 78l-6 12 8 6" stroke="#C2410C" stroke-width="4" fill="none"/><g transform="rotate(-6 55 52)"><rect x="34" y="40" width="40" height="38" fill="#FFFDF8" stroke="#1F2430" stroke-width="3"/><path d="M30 42L54 24 78 42z" fill="#C2410C" stroke="#1F2430" stroke-width="3" stroke-linejoin="round"/></g><path d="M84 26h14v10h-6l-4 4v-4h-4z" fill="#0F766E"/></svg>',
+    rain:'<svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="52" fill="var(--orSoft)"/><path d="M28 50a16 16 0 0 1 30-12 14 14 0 0 1 26 10 12 12 0 0 1-2 24H32a12 12 0 0 1-4-22z" fill="#8E9AA8"/><path d="M36 80l-4 10M52 80l-4 10M68 80l-4 10" stroke="#1D5FA8" stroke-width="4" stroke-linecap="round"/></svg>'
+  };
+  const SC=[
+    {ic:'fire',q:'教室旁邊的垃圾桶冒出很多煙，還看到火！',a:'119',e:'火災要打 119。先離開危險的地方，告訴老師，再打電話。'},
+    {ic:'hurt',q:'阿公突然昏倒，怎麼叫都叫不醒。',a:'119',e:'有人昏倒、受重傷，打 119 叫救護車。'},
+    {ic:'stranger',q:'放學時，有一個陌生人一直跟著你。',a:'110',e:'先躲進便利商店或人多的地方，再打 110 報案。'},
+    {ic:'rob',q:'看到有人搶走路人的包包，往巷子裡跑了。',a:'110',e:'遇到搶劫打 110，說清楚壞人的樣子和逃走的方向，不要自己去追。'},
+    {ic:'phone',q:'只有一支沒插 SIM 卡的舊手機，可是現在需要緊急求救。',a:'112',e:'手機沒有 SIM 卡也可以撥 112，再依語音按 0 轉 110、按 9 轉 119。'},
+    {ic:'quake',q:'大地震後，家人的電話一直打不通，你想告訴他們「我很平安」。',a:'1991',e:'撥 1991 報平安留言，輸入和家人約好的電話號碼留言。'},
+    {ic:'rain',q:'颱風天，想知道明天學校有沒有停課。',a:'none',e:'這不是緊急狀況，不用打緊急電話。可以看新聞或縣市政府公布的停班停課訊息。'}
+  ];
+  const OPTS=[['119','火災救護'],['110','報案'],['112','手機求救'],['1991','報平安'],['none','不用打緊急電話']];
+  let qi=0,score=0,order=[];
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  function qStart(){qi=0;score=0;order=shuffle(SC.map((_,i)=>i));qAsk();}
+  function qAsk(){
+    const s=SC[order[qi]];
+    $('#quizBox').innerHTML=`<div class="qtop"><span>第 ${qi+1} / ${SC.length} 題</span><span class="sc">答對 ${score} 題</span></div>
+      <div class="scene">${IC[s.ic]}<p>${esc(s.q)}</p></div>
+      <div class="opts">${OPTS.map(([k,l])=>`<button class="opt${k==='none'?' none':''}" type="button" data-k="${k}">${k==='none'?esc(l):k}${k==='none'?'':`<small>${esc(l)}</small>`}</button>`).join('')}</div><div id="qfb"></div>`;
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>qAns(b.dataset.k));
+  }
+  function qAns(k){
+    const s=SC[order[qi]],ok=k===s.a,last=qi===SC.length-1;
+    document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.k===s.a)b.classList.add('right');else if(b.dataset.k===k)b.classList.add('wrong');});
+    if(ok)score++;
+    $('.qtop .sc').textContent='答對 '+score+' 題';
+    $('#qfb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'答對了！':'再想想！'}</b>${esc(s.e)}</div><p style="margin-top:12px"><button class="btn" type="button" id="qn">${last?'看結果':'下一題'}</button></p>`;
+    $('#qn').onclick=()=>{if(last)qDone();else{qi++;qAsk();}};
+    $('#qn').focus({preventScroll:true});
+  }
+  function qDone(){
+    const all=score===SC.length;
+    $('#quizBox').innerHTML=`<div class="done"><svg width="120" height="120" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 2h10l4 14H24zM34 2h10l-4 14h-6z" fill="#C2410C"/><circle cx="32" cy="38" r="22" fill="${all?'#E2A72E':'#9AA3AE'}"/><circle cx="32" cy="38" r="15" fill="${all?'#FFF3C4':'#EEF1F4'}"/><text x="32" y="44" text-anchor="middle" font-size="16" font-weight="900" fill="#1F2430">${score}/${SC.length}</text></svg>
+      <h3>${all?'全部答對！你是「求救小達人」':'答對 '+score+' 題，再練習一次吧！'}</h3>
+      <p class="lead">記住：119 火災救護、110 報案、112 手機求救、1991 報平安。</p>
+      <button class="btn" type="button" id="qr">再玩一次</button></div>`;
+    $('#qr').onclick=qStart;
+  }
+  qStart();
+}
+</script>
+</body>
+</html>
