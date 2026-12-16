@@ -11,7 +11,7 @@
 <style>
 /* VOICE  occasion：給小朋友到長輩，冷靜、清楚
    IDEA   手機撥號畫面＋放在書包裡的家人聯絡卡
-   PICTURE 四顆大號碼按鈕；點了就打開說明和練習撥號鍵盤
+   PICTURE 四顆大號碼按鈕；點了就打開說明
    COLOUR 沿用岩石防災網：紙張米色、墨色、火山橘；119 紅、110 藍、112 青綠、1991 金
    TYPE   Noto Sans TC 900 + 400
    LAYOUT 筆電：號碼在左、說明在右；手機：號碼兩兩一排，說明接在下面 */
@@ -54,22 +54,6 @@ section[id]{scroll-margin-top:150px}
 .tip{background:var(--soft);border-radius:18px;padding:12px 16px;font-size:.95rem}
 .tip b{color:var(--red)}
 
-/* 練習撥號 */
-.pad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;border-top:2px dashed var(--line);padding-top:16px}
-.screen{background:#1F2430;color:#fff;border-radius:18px;padding:10px 16px;font-size:1.9rem;font-weight:900;letter-spacing:.12em;min-height:62px;text-align:center;font-variant-numeric:tabular-nums}
-.screen small{display:block;font-size:.75rem;letter-spacing:0;color:#C9BEAD;font-weight:700}
-.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-.keys button{min-height:56px;border-radius:18px;border:2px solid var(--line);background:var(--bg);font-size:1.4rem;font-weight:900}
-.keys button:active{background:var(--soft)}
-.keys .call{background:#1E9A4C;color:#fff;border-color:#1E9A4C;font-size:1rem}
-.keys .del{font-size:.95rem}
-.chat{display:flex;flex-direction:column;gap:8px}
-.chat p{border-radius:18px;padding:10px 14px;font-size:.95rem;max-width:92%}
-.chat .op{background:var(--soft);align-self:flex-start}
-.chat .me{background:var(--tealSoft);align-self:flex-end}
-.chat .hint{color:var(--ink2);font-size:.88rem;padding:0}
-.chat .ok{background:var(--tealSoft);font-weight:900}
-.chat .no{background:var(--redSoft);font-weight:700}
 .real{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .real .warn{flex:1 1 100%;background:var(--redSoft);border-radius:16px;padding:10px 14px;font-weight:700;font-size:.95rem}
 .btn.red{background:var(--red)}
@@ -146,7 +130,7 @@ input:focus{border-color:var(--or);outline:none}
 .src a small{display:block;color:var(--ink2);font-weight:400;font-size:.8rem}
 .src a:hover{border-color:var(--or)}
 
-@media (max-width:900px){.dial,.two{grid-template-columns:1fr}.pad{grid-template-columns:1fr}.opts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.dial,.two{grid-template-columns:1fr}.opts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:520px){.num{min-height:128px;padding:14px}.row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row3 input:last-child{grid-column:1/-1}.scene{grid-template-columns:72px minmax(0,1fr)}.scene svg{width:72px;height:72px}.scene p{font-size:1.1rem}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.opt.none{grid-column:1/-1}.fcard .meet{grid-template-columns:1fr}.cline{grid-template-columns:1fr}.cline a.go{justify-content:center}}
 </style>
 </head>
@@ -171,7 +155,7 @@ input:focus{border-color:var(--or);outline:none}
   <section class="intro band gut" style="padding-bottom:16px">
     <div class="wrap">
       <h1><small>單元二</small>緊急電話</h1>
-      <p class="lead">遇到火災、有人受傷、危險或大災害時，打對電話、說清楚，就能更快得到幫助。點一下號碼，看看什麼時候打、要說什麼，還能用鍵盤練習撥號。</p>
+      <p class="lead">遇到火災、有人受傷、危險或大災害時，打對電話、說清楚，就能更快得到幫助。點一下號碼，看看什麼時候打、要說什麼。</p>
       <div class="calm"><span>打電話前：<b>深呼吸，先冷靜</b></span><span>說清楚：<b>什麼事、在哪裡</b></span><span>對方說可以了<b>才掛電話</b></span></div>
     </div>
   </section>
@@ -274,28 +258,24 @@ input:focus{border-color:var(--or);outline:none}
     {n:'119',t:'火災、救護',s:'失火、有人受傷或生病',
      when:['看到失火、冒出濃煙','有人受重傷、昏倒叫不醒、沒有呼吸','有人被困住（電梯、倒塌的房子、淹水、土石流）'],
      say:['發生什麼事：是「火災」還是「救護」','在哪裡：地址，或附近明顯的地標','有沒有人受傷、有幾個人','你的名字和電話'],
-     tip:'<b>不要先掛電話</b>，等對方說可以掛再掛。亂打、謊報 119 是違法的，還會耽誤真正需要幫忙的人。',
-     chat:[['op','119 您好，請問是火災還是救護？'],['me','救護！我同學在學校操場跌倒，叫不醒。'],['op','請問地址在哪裡？'],['me','在○○國小的操場，靠近司令台。'],['op','有幾個人受傷？還有呼吸嗎？'],['me','一個人，有在呼吸。老師在旁邊。'],['op','好，救護車馬上過去，電話先不要掛。']]},
+     tip:'<b>不要先掛電話</b>，等對方說可以掛再掛。亂打、謊報 119 是違法的，還會耽誤真正需要幫忙的人。'},
     {n:'110',t:'報案',s:'遇到壞人、危險、車禍',
      when:['看到有人搶劫、打架、偷東西','被陌生人跟蹤、騷擾，覺得很害怕','發生車禍（有人受傷，也要打 119）','和家人走散、迷路找不到大人'],
      say:['發生什麼事','在哪裡：地址，或附近明顯的地標','壞人長什麼樣子、往哪裡走了','你的名字和電話'],
-     tip:'先讓自己到<b>安全的地方</b>再打，例如便利商店、有很多人的地方。不要自己去追壞人。',
-     chat:[['op','110 您好，請問發生什麼事？'],['me','有一個陌生人一直跟著我。'],['op','你現在在哪裡？安全嗎？'],['me','我躲進學校旁邊的便利商店了。'],['op','很好，留在店裡，警察馬上過去。']]},
+     tip:'先讓自己到<b>安全的地方</b>再打，例如便利商店、有很多人的地方。不要自己去追壞人。'},
     {n:'112',t:'手機緊急求救',s:'手機沒卡、沒訊號也能試',
      when:['手機沒有插 SIM 卡，需要緊急求救','你的電信公司收不到訊號（但附近有別家的訊號）','手機上鎖了，也可以在緊急撥號畫面撥打'],
      say:['撥通後會聽到語音','按「0」轉接 110 報案','按「9」轉接 119 消防、救護','接通後一樣說清楚：什麼事、在哪裡'],
-     tip:'112 是給<b>手機</b>用的緊急號碼，只有真的緊急時才能打。',
-     chat:[['op','（語音）這是緊急電話。報案請按 0，消防救護請按 9。'],['me','（按 9）'],['op','119 您好，請問是火災還是救護？']]},
+     tip:'112 是給<b>手機</b>用的緊急號碼，只有真的緊急時才能打。'},
     {n:'1991',t:'報平安留言',s:'大災害後，跟家人說「我平安」',
      when:['大地震、颱風等重大災害後，電話一直打不通','想讓家人知道你平安，或想聽家人有沒有留言'],
      say:['撥 1991，聽語音說明','選「留言」或「聽留言」','輸入和家人<b>約好的電話號碼</b>（例如家裡的電話）','留言：我是誰、我平安、我在哪裡'],
-     tip:'1991 平台會在<b>重大災害發生時</b>開放，有時也會開放演練。也可以上網到 1991.tw 留言。和家人先約好要用哪個號碼，寫在下面的「家人聯絡卡」上。',
-     chat:[['op','（語音）歡迎使用 1991 報平安留言平台。留言請按 1，聽留言請按 2。'],['me','（按 1，輸入家裡的電話號碼）'],['me','媽媽，我是小明，我很平安，現在在學校操場和老師在一起。']]}
+     tip:'1991 平台會在<b>重大災害發生時</b>開放，有時也會開放演練。也可以上網到 1991.tw 留言。和家人先約好要用哪個號碼，寫在下面的「家人聯絡卡」上。'}
   ];
-  let sel=0,typed='',realOpen=false;
+  let sel=0,realOpen=false;
   $('#numBtns').innerHTML=NUMS.map((x,i)=>`<button class="num n${x.n}" type="button" data-i="${i}" aria-pressed="false"><span class="d">${x.n}</span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></button>`).join('');
   const nb=[...document.querySelectorAll('.num')];
-  nb.forEach(b=>b.onclick=()=>{sel=+b.dataset.i;typed='';realOpen=false;render();if(innerWidth<900)$('#detail').scrollIntoView({behavior:'smooth',block:'start'});});
+  nb.forEach(b=>b.onclick=()=>{sel=+b.dataset.i;realOpen=false;render();if(innerWidth<900)$('#detail').scrollIntoView({behavior:'smooth',block:'start'});});
   function render(){
     const x=NUMS[sel],d=$('#detail');
     nb.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===sel)));
@@ -304,25 +284,8 @@ input:focus{border-color:var(--or);outline:none}
       <div><h4>什麼時候打？</h4><ul>${x.when.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>
       <div><h4>${x.n==='1991'?'怎麼用？':x.n==='112'?'打通以後':'電話裡要說清楚'}</h4><ol class="say">${x.say.map(s=>`<li><span>${s}</span></li>`).join('')}</ol></div>
       <p class="tip">${x.tip}</p>
-      <div class="pad">
-        <div><div class="screen" id="scr"><small>練習按號碼（不會真的打出去）</small><span id="typed">${esc(typed)||'&nbsp;'}</span></div>
-          <div class="keys">${['1','2','3','4','5','6','7','8','9','*','0','#'].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}<button type="button" class="del" data-k="del">刪除</button><button type="button" class="call" data-k="call" style="grid-column:span 2">撥出（練習）</button></div></div>
-        <div class="chat" id="chat"><p class="hint">在左邊鍵盤按出 <b>${x.n}</b>，再按「撥出（練習）」，看看電話接通後會怎麼對話。</p></div>
-      </div>
       <div class="real" id="real"></div>`;
-    d.querySelectorAll('.keys button').forEach(b=>b.onclick=()=>key(b.dataset.k));
     paintReal();
-  }
-  function key(k){
-    const x=NUMS[sel],chat=$('#chat');
-    if(k==='del')typed=typed.slice(0,-1);
-    else if(k==='call'){
-      if(typed===x.n){chat.innerHTML=`<p class="ok">接通了！（這是練習）</p>`+x.chat.map(([w,t])=>`<p class="${w}">${esc(t)}</p>`).join('')+`<p class="hint">說完重要的事，等對方說可以掛，才掛電話。</p>`;}
-      else chat.innerHTML=`<p class="no">${typed?'號碼「'+esc(typed)+'」不對喔，':''}要按 ${x.n} 才對，再試一次！</p>`;
-      typed='';
-    }
-    else if(typed.length<6)typed+=k;
-    $('#typed').innerHTML=esc(typed)||'&nbsp;';
   }
   function paintReal(){
     const x=NUMS[sel],r=$('#real');
